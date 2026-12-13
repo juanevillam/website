@@ -78,7 +78,10 @@ export const pictureOf = (item: DeckItem) =>
       ? item.image
       : Array.isArray(item.image)
         ? item.image[0]
-        : (item.scene ?? ''),
+        : // A card whose pictures are all someone else's (What I Watch's
+          // YouTube thumbnails, My Tops' posters) shares the site's own
+          // card, never an empty `og:image` (found 2026-12-13).
+          ([item.scene].flat().find(s => s?.startsWith('/')) ?? '/og.png'),
     /\.(mp4|webp)$/,
     '.jpg',
   );

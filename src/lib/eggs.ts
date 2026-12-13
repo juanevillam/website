@@ -34,7 +34,13 @@ export const busy = () =>
  *  after `panel` comes to hold the screen while the page is free (and
  *  `ready`, when given, says yes). First-time visitors discover them, while
  *  reloading or navigating back and forth never replays them until the next
- *  day. */
+ *  day.
+ *
+ *  The wait counts from when the page STOPS SCROLLING (Juan, 2026-12-09):
+ *  every scroll while the panel holds the screen starts it again, so a
+ *  panel passed on the way somewhere — down to the foot and straight back
+ *  up — never plays its egg, and never spends its day's turn. When the
+ *  wait ends, the panel must still hold the screen. */
 const EGG_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const forceEggs =
   typeof location !== 'undefined' &&
@@ -76,19 +82,31 @@ export const nowAndThen = (
     clearTimeout(timer);
     timer = window.setTimeout(tick, ms);
   };
+  const holds = () => {
+    const r = panel.getBoundingClientRect();
+    const seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    return r.height > 0 && seen / r.height >= 0.6;
+  };
   const tick = async () => {
     if (!held || showing || shown || recentlyShown(id)) return;
+    if (!holds()) return;
     if (busy() || !ready()) return arm(1000);
     showing = true;
     shown = true;
     markShown(id);
     observer.disconnect();
+    removeEventListener('scroll', onScroll);
     try {
       await show();
     } finally {
       showing = false;
     }
   };
+  // Still scrolling: the wait starts over.
+  const onScroll = () => {
+    if (held && !showing && !shown) arm(wait(first));
+  };
+  addEventListener('scroll', onScroll, { passive: true });
   const observer = new IntersectionObserver(
     ([entry]) => {
       held = entry.intersectionRatio >= 0.6;

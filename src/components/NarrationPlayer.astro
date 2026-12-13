@@ -45,7 +45,30 @@ import T from './T.astro';
       <rect fill="currentColor" x="9.5" y="2.5" width="3" height="11" rx="1"></rect>
     </svg>
   </span>
+  <!-- The same circle's other variant: on a card with no recording it is
+       disabled (`is-voiceless`, aria-disabled so hover and tap still
+       reach it) and shows the play glyph struck through; hovering it on a
+       desk or tapping it on a phone shows `.nar-tip` beside it (Juan,
+       2026-12-09). -->
+  <span class="sr-only nar-off-label"><T k="narration.none" /></span>
+  <span class="nar-none" aria-hidden="true">
+    <svg viewBox="0 0 16 16">
+      <mask id="nar-off-cut">
+        <rect width="16" height="16" fill="#fff"></rect>
+        <path d="M1.6 1.6 14.4 14.4" stroke="#000" stroke-width="2.8" stroke-linecap="round"></path>
+      </mask>
+      <path mask="url(#nar-off-cut)" fill="currentColor" d="M3.5 2.6v10.8c0 .6.7 1 1.2.7l8.4-5.4a.8.8 0 0 0 0-1.4L4.7 1.9c-.5-.3-1.2.1-1.2.7z"></path>
+      <path d="M1.6 1.6 14.4 14.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path>
+    </svg>
+  </span>
 </button>
+
+<!-- The play-off circle's tooltip. Outside the circle, which clips its
+     own contents; director.ts places it beside the circle when shown. -->
+<span class="nar-tip" id="nar-tip" role="tooltip" data-nar-tip hidden>
+  <T k="narration.none" />
+</span>
+
 
 <div
   class="nar-video is-dismissed"
@@ -121,6 +144,12 @@ import T from './T.astro';
 </div>
 
 <style>
+  @property --nar-in {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 1;
+  }
+
   .nar-field {
     position: fixed;
     inset: 0;
@@ -159,15 +188,67 @@ import T from './T.astro';
     transition: opacity 40ms linear 0ms;
   }
 
+  /* The narrator's entrance (lib/narratorPresence): on the page's first
+     paint it fades and scales in on --dur-quick.
+
+     On a desk the scale rides INSIDE the transform director.ts places it
+     with, after the move (`--nar-in`). As the `scale` property it was
+     applied before that transform, so it shrank the offset too and the
+     circle drifted ~25px toward the page's corner as it appeared (measured
+     2026-12-09). A phone places it by top/left, with no transform, so it
+     keeps `scale`. */
+  .narrator.is-booting {
+    opacity: 0 !important;
+    --nar-in: 0.9;
+    pointer-events: none !important;
+    transition:
+      opacity var(--dur-quick) var(--ease),
+      --nar-in var(--dur-quick) var(--ease),
+      scale var(--dur-quick) var(--ease);
+  }
+
+  @media (max-width: 48rem) {
+    .narrator.is-booting {
+      scale: 0.9;
+    }
+  }
+
+  .narrator.is-appearing {
+    transition:
+      opacity var(--dur-quick) var(--ease),
+      --nar-in var(--dur-quick) var(--ease),
+      scale var(--dur-quick) var(--ease),
+      color var(--hover),
+      border-color var(--hover);
+  }
+
+  :global(html.is-stepped) .narrator.is-appearing {
+    transition:
+      transform var(--dur-turn) var(--ease),
+      opacity var(--dur-quick) var(--ease),
+      --nar-in var(--dur-quick) var(--ease),
+      scale var(--dur-quick) var(--ease),
+      color var(--hover),
+      border-color var(--hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .narrator.is-booting,
+    .narrator.is-appearing {
+      --nar-in: 1;
+      scale: none;
+      transition: none;
+    }
+  }
+
   .narrator[hidden] {
     display: none;
   }
 
+  /* Before its first placement it is not drawn at all, so the entrance
+     starts where it stands rather than gliding in from the corner. */
   .narrator.is-booting {
-    opacity: 0 !important;
     visibility: hidden;
-    pointer-events: none !important;
-    transition: none !important;
   }
 
   .narrator:hover,
@@ -210,6 +291,108 @@ import T from './T.astro';
   /* The play triangle sits between its box's centre and its balance
      point: box-centred it reads left, balance-centred it read right
      (2026-10-13), so the path is drawn 0.4 of 16 left of the latter. */
+  /* TWO VARIANTS OF ONE CIRCLE (Juan, 2026-12-09): on a card with no
+     recording the circle stays where it is, rides the same glide between
+     cards, and only its INSIDE changes — the glyph eases out, two short
+     lines ease in, the ink dims and it stops taking taps (`disabled`). */
+  .nar-glyph,
+  .nar-none {
+    transition:
+      opacity var(--dur-quick) var(--ease),
+      scale var(--dur-quick) var(--ease);
+  }
+
+  .nar-none {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    scale: 0.8;
+    pointer-events: none;
+  }
+
+  /* The play glyph's own box, so the struck-through one reads as the
+     same glyph switched off. */
+  .nar-none svg {
+    width: calc(var(--narrator-glyph) * 0.6);
+    height: calc(var(--narrator-glyph) * 0.6);
+  }
+
+  .nar-off-label {
+    display: none;
+  }
+
+  /* A tooltip, not a toast: it stands beside the circle it explains. */
+  .nar-tip {
+    position: fixed;
+    z-index: 40;
+    max-width: calc(100vw - 2.5rem);
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    color: var(--ink-body);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.96;
+    transition:
+      opacity var(--dur-quick) var(--ease),
+      scale var(--dur-quick) var(--ease);
+  }
+
+  .nar-tip[hidden] {
+    display: none;
+  }
+
+  .nar-tip.is-open {
+    opacity: 1;
+    scale: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nar-tip {
+      transition: none;
+    }
+  }
+
+  .narrator.is-voiceless .nar-off-label {
+    display: inline;
+  }
+
+  .narrator.is-voiceless .nar-glyph {
+    opacity: 0;
+    scale: 0.7;
+  }
+
+  .narrator.is-voiceless .nar-none {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .narrator.is-voiceless .nar-idle {
+    display: none;
+  }
+
+  .narrator.is-voiceless,
+  .narrator.is-voiceless:hover {
+    color: var(--ink-3);
+    border-color: var(--hairline);
+    cursor: default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nar-glyph,
+    .nar-none {
+      transition: none;
+    }
+  }
+
   .nar-glyph svg {
     grid-area: 1 / 1;
     /* A play glyph's ink fills its box far more than the header mark's

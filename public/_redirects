@@ -1,4 +1,7 @@
-/photos   /more-of-me/photos   301
-/fotos    /more-of-me/photos   301
+/photos   /more-of-me/photos-and-videos   301
+/fotos    /more-of-me/photos-and-videos   301
+/videos   /more-of-me/photos-and-videos   301
+/more-of-me/photos   /more-of-me/photos-and-videos   301
 /cosmos   /more-of-me/cosmos   301
 /songs    /more-of-me/songs    301
+/more-of-me/more-of-me/what-i-watch-and-play   /more-of-me/what-i-watch   301

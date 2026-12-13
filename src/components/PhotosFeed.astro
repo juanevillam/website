@@ -1,174 +1,127 @@
 ---
 import T from './T.astro';
+import VideoTiles from './VideoTiles.astro';
+import type { Locale, UIKey } from '../i18n/ui';
 import { PHOTO_POSTS, posterOf } from '../lib/photos';
 import { versionedMedia } from '../lib/mediaVersion';
 import { sceneAttr, sceneOf } from '../lib/scene';
+import { type TravelVideo, videoThumb } from '../lib/watch';
 
 /**
  * THE PHOTOS CARD'S SCREEN (MoreOfMe) — Juan's personal photo feed inside
- * juanevillam.com (/more-of-me/photos).
+ * juanevillam.com (/more-of-me/photos-and-videos).
  *
  * Shares the same two-column PanelDeck layout as Cosmos and Songs (title,
  * subtitle, scrollable text, and narrator on the left; this interactive 3:2
  * screen on the right).
  *
- * Every image in every post computes its own ambient scene palette (`scenes`)
- * at build time so stepping through a post's carousel updates the room light
- * ("el blob") to match the exact photo on screen.
+ * ONE FEED, TWO CARDS (Juan, 2026-12-09): Cosmos is this same component
+ * (the `cosmos` slot in MoreOfMe) with its own `posts` — the same grid,
+ * so they can never drift. The grid is the only view: a tile opens the
+ * full-screen viewer (PhotoViewer), which is where a post is read (Juan,
+ * 2026-12-09). A post may add a `title` (a name, on the tile and in the
+ * viewer).
+ *
+ * PHOTOS AND VIDEOS (Juan, 2026-12-13): given `videos`, the card is
+ * TABBED, as What I Watch is — the grid is the Photos tab and the
+ * travel videos the Videos tab, drawn as What I Watch's video tiles
+ * (VideoTiles), the title alone (it names the place and part), each
+ * opening on YouTube.
+ * With none, the card is the grid alone. Every More of Me
+ * feed sits behind the same Google sign-in (Juan, 2026-12-09); only the
+ * Songs player is open. `gate` names what the sign-in unlocks.
  */
+export type FeedPost = {
+  id: string;
+  media: string[];
+  /** The grid's picture; the first media's poster when not given. */
+  cover?: string;
+  caption: Record<Locale, string>;
+  title?: string;
+};
+type Props = {
+  posts?: FeedPost[];
+  /** Behind the shared Google sign-in; one sign-in unlocks every card. */
+  gated?: boolean;
+  /** The gate's title and line; Photos' own when not given. */
+  gate?: { title: UIKey; body: UIKey };
+  /** The address's word for one post, so it can be shared: Cosmos'
+   *  `?image=…`, Photos' `?photo=…` (Juan,
+   *  2026-12-09). Opening a post writes it; the grid, or another card,
+   *  takes it away (PanelDeck). */
+  param?: string;
+  /** Juan's travel videos (Photos only): a Videos tab beside the grid. */
+  videos?: TravelVideo[];
+};
+const {
+  posts: given,
+  gated = true,
+  gate = { title: 'photos.gateTitle', body: 'photos.gateBody' },
+  param,
+  videos = [],
+} = Astro.props;
+const tabbed = videos.length > 0;
 const GOOGLE_CLIENT_ID =
   '524645244113-p2agelg1r5javeg9mje2c6cmle86mqbg.apps.googleusercontent.com';
-const posts = await Promise.all(
-  PHOTO_POSTS.map(async post => {
+const source: FeedPost[] = given ?? PHOTO_POSTS;
+const posts = source.map(post => {
     const media = post.media.map(versionedMedia);
-    const cover = versionedMedia(posterOf(post.media[0]));
-    const scenes = await Promise.all(
-      post.media.map(async m => sceneAttr(await sceneOf(posterOf(m)))),
-    );
-    return {
-      ...post,
-      media,
-      cover,
-      scene: scenes[0],
-      scenes,
-    };
-  }),
-);
+    const cover = versionedMedia(post.cover ?? posterOf(post.media[0]));
+    return { ...post, media, cover };
+});
+// The grid's light: every picture in the feed, never its first alone
+// (Juan, 2026-12-09) — the same scene the card stands in (lib/likes).
+const gridScene = sceneAttr(await sceneOf(source.flatMap(p => p.media.map(posterOf))));
+// The Videos tab lights the page with its own thumbnails (lib/feedTabs).
+const videoScene = tabbed ? sceneAttr(await sceneOf(videos.map(videoThumb))) : undefined;
 ---
 
 <div
-  class="photos is-locked"
+  class:list={['photos', gated && 'is-locked', tabbed && 'is-tabbed']}
   data-photos
-  data-view="grid"
+  data-gated={gated ? 'true' : 'false'}
+  data-grid-scene={gridScene}
   data-google-client-id={GOOGLE_CLIENT_ID}
   data-posts={JSON.stringify(posts)}
+  data-feed-param={param}
 >
-  <!-- Profile header -->
-  <header class="ig-head">
-    <div class="ig-ident">
-      <div class="ig-avatar" aria-hidden="true">
-        <img
-          src="/media/likes/photos/profile.webp"
-          alt=""
-          width="80"
-          height="80"
-          decoding="async"
-          draggable="false"
-        />
-      </div>
-      <div class="ig-handle-row">
-        <span class="ig-handle">juanevillam</span>
-      </div>
-    </div>
-
-    <div class="ig-actions">
-      <div class="view-switch" role="group" aria-labelledby="photos-view-label">
-        <span id="photos-view-label" class="sr"><T k="photos.grid" /> / <T k="photos.feed" /></span>
-        <button
-          type="button"
-          class="circle-btn is-active"
-          data-view-btn="grid"
-          aria-pressed="true"
-        >
-          <svg viewBox="0 0 18 18" width="14" height="14" aria-hidden="true">
-            <rect
-              x="2"
-              y="2"
-              width="5.5"
-              height="5.5"
-              rx="1"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"></rect>
-            <rect
-              x="10.5"
-              y="2"
-              width="5.5"
-              height="5.5"
-              rx="1"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"></rect>
-            <rect
-              x="2"
-              y="10.5"
-              width="5.5"
-              height="5.5"
-              rx="1"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"></rect>
-            <rect
-              x="10.5"
-              y="10.5"
-              width="5.5"
-              height="5.5"
-              rx="1"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"></rect>
-          </svg>
-          <span class="sr"><T k="photos.grid" /></span>
-        </button>
-        <button
-          type="button"
-          class="circle-btn"
-          data-view-btn="detail"
-          aria-pressed="false"
-        >
-          <svg viewBox="0 0 18 18" width="14" height="14" aria-hidden="true">
-            <rect
-              x="2.5"
-              y="2.5"
-              width="13"
-              height="8.5"
-              rx="1.5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"></rect>
-            <path
-              d="M2.5 14.5h13"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"></path>
-          </svg>
-          <span class="sr"><T k="photos.feed" /></span>
-        </button>
-      </div>
-      <button
-        type="button"
-        class="circle-btn sign-out-btn"
-        data-sign-out
-      >
-        <svg viewBox="0 0 18 18" width="14" height="14" aria-hidden="true">
-          <path
-            d="M7 3.5H4.25A1.25 1.25 0 0 0 3 4.75v8.5A1.25 1.25 0 0 0 4.25 14.5H7"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"></path>
-          <path
-            d="M11.5 6.25 14.5 9l-3 2.75M14.25 9H7.5"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"></path>
-        </svg>
-        <span class="sr"><T k="photos.lock" /></span>
-      </button>
-    </div>
-  </header>
 
   <div class="ig-body">
+    {tabbed && (
+      <div class="feed-tabs" role="tablist" data-tabs inert>
+        {(['photos', 'videos'] as const).map((key, k) => (
+          <button
+            type="button"
+            role="tab"
+            class="feed-tab"
+            id={`ig-tab-${key}`}
+            aria-controls={`ig-pane-${key}`}
+            aria-selected={k === 0 ? 'true' : 'false'}
+            tabindex={k === 0 ? 0 : -1}
+            data-tab={key}
+          >
+            <T k={key === 'photos' ? 'photos.tabPhotos' : 'photos.tabVideos'} />
+          </button>
+        ))}
+      </div>
+    )}
     <!-- 3-column Instagram grid -->
-    <div class="ig-grid-wrap" data-panel-view="grid" inert>
+    <div
+      class="ig-grid-wrap"
+      data-panel-view="grid"
+      inert={gated}
+      {...(tabbed && {
+        id: 'ig-pane-photos',
+        role: 'tabpanel',
+        'aria-labelledby': 'ig-tab-photos',
+        'data-pane': 'photos',
+        'data-group-scene': gridScene,
+      })}
+    >
       <div class="ig-grid">
         {
           posts.map((post, idx) => {
             const hasVideo = post.media.some(m => /\.mp4(\?|$)/.test(m));
-            const isMulti = post.media.length > 1;
             return (
               <button
                 type="button"
@@ -183,32 +136,22 @@ const posts = await Promise.all(
                   decoding="async"
                   draggable="false"
                 />
-                {(isMulti || hasVideo) && (
+                {post.title && (
+                  <span class="tile-caption">
+                    <span class="tile-title">{post.title}</span>
+                  </span>
+                )}
+                {/* No "several pictures" mark (Juan, 2026-12-09): nearly
+                    every post here has several, so it said nothing. A post
+                    that is one video keeps its play glyph. */}
+                {hasVideo && post.media.length === 1 && (
                   <span class="tile-badge" aria-hidden="true">
-                    {!isMulti && hasVideo ? (
-                      <svg viewBox="0 0 20 20" width="18" height="18">
-                        <path
-                          d="M5.5 3.8v12.4a1 1 0 0 0 1.53.85l9.7-6.2a1 1 0 0 0 0-1.7l-9.7-6.2A1 1 0 0 0 5.5 3.8Z"
-                          fill="currentColor"
-                        />
-                      </svg>
-                    ) : (
-                      /* Instagram-style filled stacked squares icon */
-                      <svg viewBox="0 0 22 22" width="18" height="18">
-                        <rect
-                          x="2"
-                          y="5.5"
-                          width="13.5"
-                          height="13.5"
-                          rx="2.6"
-                          fill="currentColor"
-                        />
-                        <path
-                          d="M7.5 2h9.4A3.1 3.1 0 0 1 20 5.1v9.4a1 1 0 0 1-2 0V5.3a1.3 1.3 0 0 0-1.3-1.3H7.5a1 1 0 0 1 0-2Z"
-                          fill="currentColor"
-                        />
-                      </svg>
-                    )}
+                    <svg viewBox="0 0 20 20" width="18" height="18">
+                      <path
+                        d="M5.5 3.8v12.4a1 1 0 0 0 1.53.85l9.7-6.2a1 1 0 0 0 0-1.7l-9.7-6.2A1 1 0 0 0 5.5 3.8Z"
+                        fill="currentColor"
+                      />
+                    </svg>
                   </span>
                 )}
               </button>
@@ -218,130 +161,22 @@ const posts = await Promise.all(
       </div>
     </div>
 
-    <!-- Single-column post detail view -->
-    <div class="ig-detail is-hidden" data-panel-view="detail">
-      <div class="post-stage">
-        <div class="post-media" data-post-media>
-          {
-            [0, 1].map(() => (
-              <div class="media-layer" data-media-layer>
-                <img
-                  class="media-fill"
-                  data-media-fill
-                  alt=""
-                  decoding="async"
-                  draggable="false"
-                />
-                <img
-                  class="media-main"
-                  data-media-img
-                  alt=""
-                  decoding="async"
-                  draggable="false"
-                />
-                <video
-                  class="media-main is-hidden"
-                  data-media-video
-                  muted
-                  playsinline
-                  loop
-                  preload="metadata"
-                />
-              </div>
-            ))
-          }
-
-          <span class="slide-count" data-slide-count>1/1</span>
-
-          <button
-            type="button"
-            class="media-step prev"
-            data-media-step="-1"
-          >
-            <span class="sr"><T k="deck.prev" /></span>
-            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-              <path
-                d="M10 3 L5 8 L10 13"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"></path>
-            </svg>
-          </button>
-          <button
-            type="button"
-            class="media-step next"
-            data-media-step="1"
-          >
-            <span class="sr"><T k="deck.next" /></span>
-            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-              <path
-                d="M6 3 L11 8 L6 13"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"></path>
-            </svg>
-          </button>
-
-          <!-- Overlay inside media: caption left, post switcher right -->
-          <div class="post-overlay">
-            <span class="post-caption" data-post-caption></span>
-
-            <div class="post-overlay-trail">
-              <div class="post-nav-pills">
-                <button
-                  type="button"
-                  class="circle-btn"
-                  data-post-step="-1"
-                >
-                  <span class="sr"><T k="deck.prev" /></span>
-                  <svg
-                    viewBox="0 0 16 16"
-                    width="11"
-                    height="11"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M10 3.2 5.2 8l4.8 4.8"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.7"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"></path>
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  class="circle-btn"
-                  data-post-step="1"
-                >
-                  <span class="sr"><T k="deck.next" /></span>
-                  <svg
-                    viewBox="0 0 16 16"
-                    width="11"
-                    height="11"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M6 3.2 10.8 8 6 12.8"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.7"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"></path>
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+    {tabbed && (
+      <div
+        class="ig-grid-wrap is-hidden"
+        id="ig-pane-videos"
+        role="tabpanel"
+        aria-labelledby="ig-tab-videos"
+        data-pane="videos"
+        data-group-scene={videoScene}
+        inert
+      >
+        <VideoTiles videos={videos.map(v => ({ id: v.id, title: v.title, vertical: v.vertical }))} shuffle />
       </div>
-    </div>
+    )}
 
     <!-- Tonal Liquid Glass Gate (Google Sign-In, verified server-side) -->
+    {gated && (
     <div class="ig-gate" data-gate>
       <div class="gate-card">
         <div class="gate-icon" aria-hidden="true">
@@ -363,8 +198,8 @@ const posts = await Promise.all(
               stroke-linecap="round"></path>
           </svg>
         </div>
-        <h4 class="gate-title"><T k="photos.gateTitle" /></h4>
-        <p class="gate-desc"><T k="photos.gateBody" /></p>
+        <h4 class="gate-title"><T k={gate.title} /></h4>
+        <p class="gate-desc"><T k={gate.body} /></p>
 
         <div class="gate-google" data-google-btn></div>
 
@@ -373,6 +208,7 @@ const posts = await Promise.all(
         </p>
       </div>
     </div>
+    )}
   </div>
 </div>
 
@@ -389,115 +225,8 @@ const posts = await Promise.all(
   }
 
   /* ---------- header ---------- */
-  .ig-head {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.625rem 0.875rem;
-    border-bottom: 1px solid var(--hairline);
-    background: color-mix(in srgb, var(--surface) 86%, transparent);
-    backdrop-filter: blur(16px) saturate(1.8);
-    -webkit-backdrop-filter: blur(16px) saturate(1.8);
-    z-index: 3;
-  }
 
-  .ig-ident {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    min-width: 0;
-  }
 
-  .ig-avatar {
-    flex: none;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    border: 1px solid var(--hairline);
-    background: var(--surface);
-    box-shadow: inset 0 0.75px 0 rgb(255 255 255 / 0.16);
-    overflow: hidden;
-    display: grid;
-    place-items: center;
-  }
-
-  .ig-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .ig-handle-row {
-    display: flex;
-    align-items: baseline;
-    gap: 0.625rem;
-    flex-wrap: wrap;
-  }
-
-  .ig-handle {
-    font-size: 0.9375rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-
-  .ig-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
-
-  .view-switch {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
-
-  /* Lone glyph controls: circle (50%) + scale(0.90) active squash */
-  .circle-btn {
-    position: relative;
-    width: 1.875rem;
-    height: 1.875rem;
-    padding: 0;
-    border-radius: 50%;
-    border: 1px solid var(--hairline);
-    background: color-mix(in srgb, var(--surface) 82%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    color: var(--ink-2);
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    transition:
-      color var(--hover),
-      border-color var(--hover),
-      background-color var(--hover),
-      transform var(--dur-micro) var(--ease),
-      opacity var(--dur-quick) var(--ease);
-  }
-
-  .circle-btn::before {
-    content: '';
-    position: absolute;
-    inset: -0.4375rem;
-  }
-
-  .circle-btn:hover,
-  .circle-btn.is-active {
-    color: var(--ink);
-    border-color: var(--ink-3);
-  }
-
-  .circle-btn.is-active {
-    background: color-mix(in srgb, var(--ink) 14%, var(--surface));
-  }
-
-  .circle-btn:active {
-    transform: scale(0.9);
-  }
 
   /* ---------- body & 3-column grid ---------- */
   .ig-body {
@@ -509,28 +238,40 @@ const posts = await Promise.all(
     grid-template-rows: minmax(0, 1fr);
   }
 
-  .ig-grid-wrap,
-  .ig-detail {
+  .ig-grid-wrap {
     grid-area: 1 / 1;
     min-height: 0;
-    transition: opacity var(--dur-quick) var(--ease);
-  }
-
-  .ig-grid-wrap.is-hidden,
-  .ig-detail.is-hidden {
-    opacity: 0;
-    pointer-events: none;
-    visibility: hidden;
-  }
-
-  .ig-grid-wrap {
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: rgb(255 255 255 / 0.18) transparent;
-    padding: 2px;
+    /* No ring of ground between the tiles and the frame (Juan,
+       2026-12-09: a 2px inset showed as a gap at the frame's rounded
+       edge): the tiles touch the frame, which clips their corners. */
+    padding: 0;
+    transition:
+      opacity var(--dur-quick) linear,
+      visibility 0s linear 0s;
   }
 
+  /* Tabbed (Photos and Videos): the panes stand one over the other and
+     cross-fade, What I Watch's (lib/feedTabs), and scroll clear of the
+     pill at the foot. */
+  .is-tabbed .ig-grid-wrap {
+    padding-bottom: var(--feed-switch-clear);
+  }
+
+  .ig-grid-wrap.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--dur-quick) linear,
+      visibility 0s linear var(--dur-quick);
+  }
+
+  /* Edge to edge, never inset (Juan, 2026-12-09): the frame's own
+     rounded corner is the only one the grid needs. */
   .ig-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -567,11 +308,6 @@ const posts = await Promise.all(
     transform: scale(1.22);
   }
 
-  .photos.is-locked .ig-actions {
-    opacity: 0;
-    pointer-events: none;
-    visibility: hidden;
-  }
 
   .ig-tile:hover img {
     transform: scale(1.03);
@@ -586,206 +322,35 @@ const posts = await Promise.all(
     pointer-events: none;
   }
 
-  /* ---------- single-column post detail view ---------- */
-  .ig-detail {
-    display: flex;
-    min-height: 0;
-  }
-
-  .post-stage {
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
+  /* A tile's name and years: What I Watch's tile caption (WatchFeed's
+     .w-caption), on the same scrim. */
+  .tile-caption {
+    position: absolute;
+    inset: auto 0 0;
     display: flex;
     flex-direction: column;
-    background: var(--ground);
-  }
-
-  .post-media {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-    background: var(--ground);
-    overflow: hidden;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    touch-action: pan-y;
-  }
-
-  .media-layer {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-      opacity var(--dur-quick) linear,
-      visibility 0s linear var(--dur-quick);
-  }
-
-  .ig-detail:not(.is-hidden) .media-layer.is-on {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition:
-      opacity var(--dur-quick) linear,
-      visibility 0s linear 0s;
-  }
-
-  .media-fill,
-  .media-main {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .media-fill {
-    object-fit: cover;
-    transform: scale(1.18);
-    filter: blur(28px) saturate(1.22) brightness(0.55);
-  }
-
-  .media-main {
-    object-fit: contain;
-  }
-
-  .media-main.is-hidden {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .slide-count {
-    position: absolute;
-    top: 0.625rem;
-    right: 0.625rem;
-    z-index: 2;
-    padding: 0.1875rem 0.5rem;
-    border-radius: 999px;
-    border: 1px solid var(--hairline);
-    background: color-mix(in srgb, var(--surface) 82%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-    min-width: 4.5ch;
-    text-align: center;
-    white-space: nowrap;
+    gap: 0.125rem;
+    padding: 2.5rem 0.75rem 0.625rem;
+    background: var(--scrim);
+    /* The page's text, not the button's: a <button> resets size, leading
+       and ink, and the years' line took "normal" leading instead of
+       Watch's (measured 2026-12-09). */
+    font-size: 1rem;
+    line-height: 1.65;
     color: var(--ink);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--dur-quick) var(--ease);
-  }
-
-  .slide-count.is-shown {
-    opacity: 1;
-  }
-
-  /* Same muted arrow recipe as Events / PanelDeck `.photo-step`:
-     0.3 at rest, 0.7 when hovering the photo frame, 1 on the arrow itself. */
-  .media-step {
-    position: absolute;
-    top: 50%;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    padding: 0;
-    border: 1px solid var(--hairline);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--surface) 82%, transparent);
-    color: var(--ink);
-    cursor: pointer;
-    opacity: 0.3;
-    transform: translateY(-50%);
-    transition:
-      opacity var(--hover),
-      border-color var(--hover),
-      transform var(--dur-micro) var(--ease);
-  }
-
-  .media-step::before {
-    content: '';
-    position: absolute;
-    inset: -0.375rem;
-  }
-
-  .post-media:hover .media-step {
-    opacity: 0.7;
-  }
-
-  .post-media .media-step:hover,
-  .media-step:focus-visible {
-    opacity: 1;
-    border-color: var(--ink-3);
-  }
-
-  .media-step:active {
-    transform: translateY(-50%) scale(0.9);
-  }
-
-  .media-step.prev {
-    left: 0.625rem;
-  }
-
-  .media-step.next {
-    right: 0.625rem;
-  }
-
-  .media-step.is-hidden,
-  .slide-count.is-hidden {
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-
-  /* ---------- post overlay inside media (caption + post controls) ---------- */
-  .post-overlay {
-    position: absolute;
-    inset: auto 0 0 0;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 2.75rem 0.875rem 0.625rem;
-    background: linear-gradient(
-      to bottom,
-      rgb(13 13 13 / 0) 0%,
-      rgb(13 13 13 / 0.14) 24%,
-      rgb(13 13 13 / 0.48) 54%,
-      rgb(13 13 13 / 0.82) 82%,
-      rgb(13 13 13 / 0.94) 100%
-    );
+    text-align: left;
     pointer-events: none;
   }
 
-  .post-caption {
-    min-width: 0;
-    font-size: 0.875rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-    white-space: nowrap;
+  .tile-title {
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  .post-overlay-trail {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-    pointer-events: auto;
-  }
-
-  .post-nav-pills {
-    display: flex;
-    gap: 0.25rem;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: var(--ink);
   }
 
   /* ---------- Tonal Liquid Glass Gate ---------- */
@@ -887,9 +452,6 @@ const posts = await Promise.all(
     display: none;
   }
 
-  .photos.is-locked .sign-out-btn {
-    display: none;
-  }
 
   .sr {
     position: absolute;
@@ -904,70 +466,43 @@ const posts = await Promise.all(
     :global(.screen.is-own:has(> [data-photos]) > .screen-caption) {
       z-index: 3;
       padding-top: 3.25rem;
-      background: linear-gradient(
-        to bottom,
-        rgb(13 13 13 / 0) 0%,
-        rgb(13 13 13 / 0.08) 16%,
-        rgb(13 13 13 / 0.28) 34%,
-        rgb(13 13 13 / 0.58) 54%,
-        rgb(13 13 13 / 0.84) 74%,
-        rgb(13 13 13 / 0.96) 90%,
-        rgb(13 13 13 / 1) 100%
-      );
+      background: var(--scrim-ground);
       transition: opacity var(--dur-quick) var(--ease);
     }
 
-    :global(
-        .screen.is-own:has(> [data-photos][data-view='detail']) > .screen-caption
-      ) {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .ig-head {
-      padding: 0.45rem 0.75rem;
-      gap: 0.5rem;
-    }
-
-    .ig-ident {
-      gap: 0.55rem;
-    }
-
-    .ig-avatar {
-      width: 2.125rem;
-      height: 2.125rem;
-    }
-
-    .ig-handle-row {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.2rem;
-      line-height: 1.15;
-    }
-
-    .ig-handle {
-      font-size: 0.9375rem;
-      line-height: 1.1;
-    }
-
+    /* Ends just over the card's name at the frame's foot
+       (global.css `--feed-foot-clear`), as What I Watch's panes do. */
     .ig-grid-wrap {
-      padding-bottom: 2.75rem;
+      padding-bottom: var(--feed-foot-clear);
     }
 
-    .post-overlay {
-      padding: 2.25rem 0.75rem 0.55rem;
+    /* The pill stands at the frame's head on a phone (global.css). */
+    .is-tabbed .ig-grid-wrap {
+      padding-top: var(--feed-switch-clear);
+      padding-bottom: var(--feed-foot-clear);
     }
+
+    /* What I Watch's phone tile caption. */
+    .tile-caption {
+      padding: 1.5rem 0.4375rem 0.375rem;
+    }
+
+    .tile-title {
+      font-size: 0.75rem;
+      line-height: 1.25;
+    }
+
   }
 </style>
 
 <script>
   import type { Locale } from '../i18n/ui';
   import type { PhotoPost } from '../lib/photos';
+  import { feedTabs } from '../lib/feedTabs';
 
-  type EnrichedPost = PhotoPost & {
+  type EnrichedPost = Omit<PhotoPost, 'date' | 'initialLikes'> & {
     cover: string;
-    scene?: string;
-    scenes?: string[];
+    title?: string;
   };
   type GoogleAccounts = {
     accounts?: {
@@ -1015,6 +550,12 @@ const posts = await Promise.all(
     return gsiPromise;
   };
 
+  /** Tell every gated card the visitor's state changed. */
+  const announce = (authenticated: boolean) =>
+    document.dispatchEvent(
+      new CustomEvent('visitor:auth', { detail: { authenticated } }),
+    );
+
   const currentLang = (): Locale => {
     const l = document.documentElement.dataset.lang;
     return l === 'es' || l === 'zh' ? l : 'en';
@@ -1024,201 +565,140 @@ const posts = await Promise.all(
     const posts: EnrichedPost[] = JSON.parse(root.dataset.posts ?? '[]');
     if (!posts.length) continue;
 
+    // ONE VIEW, THE GRID (Juan, 2026-12-09): a tile opens the full-screen
+    // viewer, which is the post — its name and its pictures. A card's own
+    // single-post view, with a header switch to it, made each feed a
+    // second layout; it was removed.
+    //
+    // `?{param}={id}` (Cosmos' `?image=…`, one somebody shared) opens
+    // that post in the viewer,
+    // and the address follows the post in front while it is open.
+    const param = root.dataset.feedParam;
+    const card = root.closest<HTMLElement>('[data-card-path]');
+    const linked = () => {
+      if (!param || (card && card.dataset.cardPath !== location.pathname)) return -1;
+      const id = new URLSearchParams(location.search).get(param);
+      return posts.findIndex(p => p.id === id);
+    };
+    const writeAddress = (id: string | null) => {
+      if (!param || (card && card.dataset.cardPath !== location.pathname)) return;
+      const url = new URL(location.href);
+      url.searchParams.delete('view');
+      if (id) url.searchParams.set(param, id);
+      else url.searchParams.delete(param);
+      const next = `${url.pathname}${url.search}${url.hash}`;
+      if (next !== `${location.pathname}${location.search}${location.hash}`) {
+        history.replaceState(history.state, '', next);
+      }
+    };
+
     const googleClientId = root.dataset.googleClientId ?? '';
-    const cardEl = root.closest<HTMLElement>('.deck-card');
-    const gridWrap = root.querySelector<HTMLElement>(
-      '[data-panel-view="grid"]',
-    )!;
-    const detailWrap = root.querySelector<HTMLElement>(
-      '[data-panel-view="detail"]',
-    )!;
-    const viewBtns = [
-      ...root.querySelectorAll<HTMLButtonElement>('[data-view-btn]'),
-    ];
-    const signOutBtn =
-      root.querySelector<HTMLButtonElement>('[data-sign-out]')!;
+    // A feed may stand open to everyone: no gate, no session (`gated`).
+    const gated = root.dataset.gated !== 'false';
+    const gridWrap = root.querySelector<HTMLElement>('[data-panel-view="grid"]')!;
+    const tiles = [...root.querySelectorAll<HTMLButtonElement>('[data-open-post]')];
+    const gateEl = root.querySelector<HTMLElement>('[data-gate]');
+    const googleBtnHost = root.querySelector<HTMLElement>('[data-google-btn]');
+    const gateError = root.querySelector<HTMLElement>('[data-gate-error]');
 
-    const gateEl = root.querySelector<HTMLElement>('[data-gate]')!;
-    const googleBtnHost = root.querySelector<HTMLElement>('[data-google-btn]')!;
-    const gateError = root.querySelector<HTMLElement>('[data-gate-error]')!;
-
-    const mediaStage = root.querySelector<HTMLElement>('[data-post-media]')!;
-    const mediaLayers = [
-      ...root.querySelectorAll<HTMLElement>('[data-media-layer]'),
-    ].map(el => ({
-      el,
-      fill: el.querySelector<HTMLImageElement>('[data-media-fill]')!,
-      img: el.querySelector<HTMLImageElement>('[data-media-img]')!,
-      video: el.querySelector<HTMLVideoElement>('[data-media-video]')!,
-    }));
-    const slideCountEl = root.querySelector<HTMLElement>('[data-slide-count]')!;
-    const stepBtns = [
-      ...root.querySelectorAll<HTMLButtonElement>('[data-media-step]'),
-    ];
-    const postStepBtns = [
-      ...root.querySelectorAll<HTMLButtonElement>('[data-post-step]'),
-    ];
-    const captionEl = root.querySelector<HTMLElement>('[data-post-caption]')!;
-
-    let authenticated = false;
-
-    let activePostIdx = 0;
-    let activeMediaIdx = 0;
-    let frontLayer = 0;
-    let mediaTurn = 0;
-    let slideCountTimer = 0;
-
-    const pauseAllVideos = () => {
-      for (const l of mediaLayers) l.video.pause();
-    };
-
-    const flashSlideCount = () => {
-      const post = posts[activePostIdx];
-      if (!post || post.media.length <= 1) {
-        clearTimeout(slideCountTimer);
-        slideCountEl.classList.remove('is-shown');
-        return;
-      }
-      slideCountEl.classList.add('is-shown');
-      clearTimeout(slideCountTimer);
-      slideCountTimer = window.setTimeout(() => {
-        slideCountEl.classList.remove('is-shown');
-      }, 1600);
-    };
-
-    const syncVisitorUI = () => {
-      root.classList.toggle('is-locked', !authenticated);
-      gridWrap.toggleAttribute('inert', !authenticated);
-      detailWrap.toggleAttribute('inert', !authenticated);
-      gateEl.toggleAttribute('inert', authenticated);
-      if (!authenticated) {
-        pauseAllVideos();
-      }
-    };
-
-    const posterFor = (src: string) =>
-      /\.mp4(\?|$)/.test(src) ? src.replace(/\.mp4(?=\?|$)/, '.jpg') : src;
+    let authenticated = !gated;
 
     const captionOf = (post: EnrichedPost) =>
       post.caption[currentLang()] || post.caption.en;
+    const itemsOf = (post: EnrichedPost) =>
+      post.media.map(src => ({
+        src,
+        name: post.title ?? captionOf(post),
+        video: /\.mp4(\?|$)/.test(src) || undefined,
+      }));
 
-    // Update the card's ambient scene light ("el blob") for the active image
-    const syncSceneLight = () => {
-      if (!cardEl) return;
-      const post = posts[activePostIdx];
-      const scene = post.scenes?.[activeMediaIdx] ?? post.scene;
-      if (scene) cardEl.setAttribute('data-scene', scene);
+    // What the viewer is showing for this feed: every post's pictures as
+    // one run, so the arrows go on from one post to the next (`starts[i]`
+    // is where post i begins).
+    let viewing: { starts: number[] } | null = null;
+
+    const open = (idx: number) => {
+      const post = posts[idx];
+      if (!post) return;
+      const starts: number[] = [];
+      let n = 0;
+      const items = posts.flatMap(p => {
+        starts.push(n);
+        n += p.media.length;
+        return itemsOf(p);
+      });
+      viewing = { starts };
+      document.dispatchEvent(
+        new CustomEvent('viewer:open', { detail: { items, at: starts[idx] } }),
+      );
+      writeAddress(post.id);
     };
 
-    const renderMedia = (showCounter = false) => {
-      const post = posts[activePostIdx];
-      const src = post.media[activeMediaIdx];
-      const isVid = /\.mp4(\?|$)/.test(src);
-      const poster = posterFor(src);
+    for (const tile of tiles) {
+      tile.addEventListener('click', () => {
+        if (!authenticated) return;
+        open(Number(tile.dataset.openPost ?? 0));
+      });
+    }
 
-      syncSceneLight();
+    // The address follows the picture in front.
+    document.addEventListener('viewer:turn', e => {
+      if (!viewing) return;
+      const at = (e as CustomEvent<number>).detail;
+      let i = viewing.starts.length - 1;
+      while (i > 0 && viewing.starts[i] > at) i--;
+      writeAddress(posts[i].id);
+    });
+    document.addEventListener('viewer:closed', () => {
+      if (!viewing) return;
+      viewing = null;
+      writeAddress(null);
+    });
 
-      const mine = ++mediaTurn;
-      const back = mediaLayers[1 - frontLayer];
-      const was = mediaLayers[frontLayer];
-
-      back.fill.src = poster;
-      if (isVid) {
-        back.img.classList.add('is-hidden');
-        back.video.classList.remove('is-hidden');
-        if (back.video.getAttribute('src') !== src) {
-          back.video.src = src;
-        }
-        back.video.muted = true;
-        back.video.play().catch(() => {});
-      } else {
-        back.video.pause();
-        back.video.classList.add('is-hidden');
-        back.img.onload = null;
-        back.img.src = src;
-        back.img.alt = `${captionOf(post)} (${activeMediaIdx + 1}/${post.media.length})`;
-        back.img.classList.remove('is-hidden');
-      }
-
-      let revealed = false;
-      const reveal = () => {
-        if (mine !== mediaTurn || revealed) return;
-        revealed = true;
-        was.el.classList.remove('is-on');
-        back.el.classList.add('is-on');
-        frontLayer = 1 - frontLayer;
-        setTimeout(() => {
-          if (mine === mediaTurn) was.video.pause();
-        }, 250);
-      };
-
-      if (
-        !was.el.classList.contains('is-on') ||
-        isVid ||
-        (back.img.complete && back.img.naturalWidth)
-      ) {
-        reveal();
-      } else {
-        back.img.onload = () => reveal();
-        setTimeout(reveal, 1200);
-      }
-
-      const many = post.media.length > 1;
-      slideCountEl.textContent = `${activeMediaIdx + 1}/${post.media.length}`;
-      slideCountEl.classList.toggle('is-hidden', !many);
-      if (showCounter) {
-        flashSlideCount();
-      } else {
-        clearTimeout(slideCountTimer);
-        slideCountEl.classList.remove('is-shown');
-      }
-      for (const btn of stepBtns) btn.classList.toggle('is-hidden', !many);
-    };
-
-    const renderPost = (idx: number) => {
-      activePostIdx = ((idx % posts.length) + posts.length) % posts.length;
-      activeMediaIdx = 0;
-      const post = posts[activePostIdx];
-      captionEl.textContent = captionOf(post);
-      renderMedia();
-    };
-
-    const setView = (view: 'grid' | 'detail') => {
-      const isGrid = view === 'grid';
-      root.dataset.view = view;
-      gridWrap.classList.toggle('is-hidden', !isGrid);
-      detailWrap.classList.toggle('is-hidden', isGrid);
-      for (const btn of viewBtns) {
-        const on = btn.dataset.viewBtn === view;
-        btn.classList.toggle('is-active', on);
-        btn.setAttribute('aria-pressed', String(on));
-      }
-      if (isGrid) {
-        pauseAllVideos();
-        if (cardEl && posts[0]?.scene) {
-          cardEl.setAttribute('data-scene', posts[0].scene);
-        }
-      } else {
-        renderPost(activePostIdx);
-      }
+    // Photos and Videos (lib/feedTabs); a card without videos has none.
+    const tabs = feedTabs(root);
+    const syncVisitorUI = () => {
+      root.classList.toggle('is-locked', !authenticated);
+      if (tabs) tabs.setOpen(authenticated);
+      else gridWrap.toggleAttribute('inert', !authenticated);
+      gateEl?.toggleAttribute('inert', authenticated);
     };
 
     const syncLangStrings = () => {
-      const post = posts[activePostIdx];
-      if (post) captionEl.textContent = captionOf(post);
-      for (const tile of root.querySelectorAll<HTMLButtonElement>('[data-open-post]')) {
+      for (const tile of tiles) {
         const p = posts[Number(tile.dataset.openPost ?? 0)];
         if (!p) continue;
         const cap = captionOf(p);
         tile.setAttribute('aria-label', cap);
-        const img = tile.querySelector('img');
+        const img = tile.querySelector('img') as HTMLImageElement | null;
         if (img) img.alt = cap;
       }
-      if (!authenticated) renderGoogleButton();
+      if (gated && !authenticated) renderGoogleButton();
+    };
+
+    /** A shared address opens its post once the feed can be seen. */
+    const openLinked = () => {
+      const i = linked();
+      if (i >= 0) requestAnimationFrame(() => open(i));
+    };
+
+    const renderGoogleButton = () => {
+      const g = (window as unknown as { google?: GoogleAccounts }).google;
+      if (!g?.accounts?.id || !googleBtnHost) return;
+      googleBtnHost.innerHTML = '';
+      const lang = currentLang();
+      g.accounts.id.renderButton(googleBtnHost, {
+        type: 'standard',
+        theme: 'filled_black',
+        size: 'large',
+        shape: 'pill',
+        text: 'continue_with',
+        locale: lang === 'zh' ? 'zh_CN' : lang,
+      });
     };
 
     const mountGoogleAuth = async () => {
-      if (!googleClientId) return;
+      if (!gated || !googleClientId || !gateError) return;
       try {
         const accounts = await loadGsi();
         if (!accounts?.id) return;
@@ -1249,9 +729,8 @@ const posts = await Promise.all(
               if (r.ok && data.authenticated) {
                 authenticated = true;
                 syncVisitorUI();
-                if (new URLSearchParams(location.search).get('view') === 'detail') {
-                  setView('detail');
-                }
+                announce(true);
+                openLinked();
               } else {
                 gateError.classList.remove('is-hidden');
               }
@@ -1266,153 +745,31 @@ const posts = await Promise.all(
       }
     };
 
-    const renderGoogleButton = () => {
-      const g = (window as unknown as { google?: GoogleAccounts }).google;
-      if (!g?.accounts?.id) return;
-      googleBtnHost.innerHTML = '';
-      const lang = currentLang();
-      g.accounts.id.renderButton(googleBtnHost, {
-        type: 'standard',
-        theme: 'filled_black',
-        size: 'large',
-        shape: 'pill',
-        text: 'continue_with',
-        locale: lang === 'zh' ? 'zh_CN' : lang,
-      });
-    };
-
     syncLangStrings();
-
-    // Keep caption & Google button locale synced if language switches in-place
     new MutationObserver(syncLangStrings).observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-lang'],
     });
 
-    // Pause detail videos when the Photos card leaves the stage, the tab
-    // hides, or narration starts.
-    if (cardEl) {
-      new MutationObserver(() => {
-        if (!cardEl.classList.contains('is-current')) pauseAllVideos();
-      }).observe(cardEl, { attributes: true, attributeFilter: ['class'] });
-    }
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) pauseAllVideos();
-    });
-    document.addEventListener('narr:voice', pauseAllVideos);
-
-    signOutBtn.addEventListener('click', async () => {
-      authenticated = false;
-      setView('grid');
+    // ONE session for every gated card (What I Watch too, WatchFeed): a
+    // sign-in on any of them reaches this one. There is no sign-out (Juan,
+    // 2026-12-09): a visitor signs in once and the feeds stay open.
+    if (!gated) {
       syncVisitorUI();
-      try {
-        (
-          window as unknown as { google?: GoogleAccounts }
-        ).google?.accounts?.id?.disableAutoSelect?.();
-        await fetch('/api/photos', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'logout' }),
-        });
-      } catch {}
-      mountGoogleAuth();
-    });
-
-    for (const btn of viewBtns) {
-      btn.addEventListener('click', () => {
-        if (!authenticated) return;
-        setView(btn.dataset.viewBtn as 'grid' | 'detail');
-      });
+      openLinked();
+      continue;
     }
 
-    for (const tile of root.querySelectorAll<HTMLButtonElement>(
-      '[data-open-post]',
-    )) {
-      tile.addEventListener('click', () => {
-        if (!authenticated) return;
-        activePostIdx = Number(tile.dataset.openPost ?? 0);
-        setView('detail');
-      });
-    }
-
-    for (const btn of stepBtns) {
-      btn.addEventListener('click', () => {
-        const post = posts[activePostIdx];
-        const delta = Number(btn.dataset.mediaStep ?? 1);
-        activeMediaIdx =
-          ((activeMediaIdx + delta) % post.media.length + post.media.length) %
-          post.media.length;
-        renderMedia(true);
-      });
-    }
-
-    // Touch swipe inside post media steps the post's carousel without turning
-    // the outer PanelDeck.
-    let touchStartX: number | null = null;
-    let touchStartY: number | null = null;
-    mediaStage.addEventListener(
-      'touchstart',
-      e => {
-        if (e.touches.length === 1) {
-          touchStartX = e.touches[0].clientX;
-          touchStartY = e.touches[0].clientY;
-          e.stopPropagation();
-        }
-      },
-      { passive: true },
-    );
-    mediaStage.addEventListener(
-      'touchend',
-      e => {
-        e.stopPropagation();
-        if (touchStartX === null || touchStartY === null) return;
-        const touch = e.changedTouches[0];
-        const dx = touch.clientX - touchStartX;
-        const dy = touch.clientY - touchStartY;
-        touchStartX = null;
-        touchStartY = null;
-        const post = posts[activePostIdx];
-        if (
-          Math.abs(dx) > 36 &&
-          Math.abs(dx) > Math.abs(dy) * 1.3 &&
-          post.media.length > 1
-        ) {
-          const delta = dx < 0 ? 1 : -1;
-          activeMediaIdx =
-            ((activeMediaIdx + delta) % post.media.length + post.media.length) %
-            post.media.length;
-          renderMedia(true);
-        }
-      },
-      { passive: true },
-    );
-
-    for (const btn of postStepBtns) {
-      btn.addEventListener('click', () => {
-        const delta = Number(btn.dataset.postStep ?? 1);
-        renderPost(activePostIdx + delta);
-      });
-    }
-
-    // Open full-screen PhotoViewer on click/tap of the media (desktop + mobile)
-    mediaStage.addEventListener('click', e => {
-      if ((e.target as HTMLElement).closest('button')) return;
-      const post = posts[activePostIdx];
-      if (!post?.media.length) return;
-      pauseAllVideos();
-      document.dispatchEvent(
-        new CustomEvent('viewer:open', {
-          detail: {
-            items: post.media.map(src => ({
-              src,
-              name: captionOf(post),
-              video: /\.mp4(\?|$)/.test(src) || undefined,
-            })),
-            at: activeMediaIdx,
-          },
-        }),
+    document.addEventListener('visitor:auth', e => {
+      const next = Boolean(
+        (e as CustomEvent<{ authenticated: boolean }>).detail.authenticated,
       );
+      if (next === authenticated) return;
+      authenticated = next;
+      syncVisitorUI();
+      if (!next) mountGoogleAuth();
+      // Signed in from another card's button: a shared post still opens.
+      else openLinked();
     });
 
     syncVisitorUI();
@@ -1421,14 +778,8 @@ const posts = await Promise.all(
       .then((data: { authenticated?: boolean }) => {
         authenticated = Boolean(data.authenticated);
         syncVisitorUI();
-        if (
-          authenticated &&
-          new URLSearchParams(location.search).get('view') === 'detail'
-        ) {
-          setView('detail');
-        } else if (!authenticated) {
-          mountGoogleAuth();
-        }
+        if (authenticated) openLinked();
+        else mountGoogleAuth();
       })
       .catch(() => {
         mountGoogleAuth();

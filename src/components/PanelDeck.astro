@@ -1249,13 +1249,25 @@ for (const p of items)
         if (section) {
           section.dataset.narrStart = String(current);
           const para = paras[current];
+          // A card with no recording turns the narrator to its "No audio"
+          // variant: director.ts decides it from `data-narr-start` and
+          // whichever block owns the narrator (narr:select, below).
           if (para)
             document.dispatchEvent(new CustomEvent('narr:select', { detail: para }));
           if (ready && (section.id === 'likes' || section.hasAttribute('data-focused'))) {
             const nextPath = cards[current]?.dataset.cardPath;
             const nextTitle = cards[current]?.dataset.cardTitle;
             if (nextPath && location.pathname !== nextPath) {
-              history.replaceState(null, '', `${nextPath}${location.search}`);
+              // A feed's post (`?image=…`) belongs to its card and
+              // leaves with it; it is open only in the viewer, which no
+              // card turns under (PhotosFeed).
+              const url = new URL(location.href);
+              url.pathname = nextPath;
+              for (const f of document.querySelectorAll<HTMLElement>('[data-feed-param]')) {
+                if (f.dataset.feedParam) url.searchParams.delete(f.dataset.feedParam);
+              }
+              url.searchParams.delete('view');
+              history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
             }
             if (nextTitle) document.title = nextTitle;
           }

@@ -142,6 +142,9 @@
      Matches the Songs player's web sheet/dock standard (1.25rem). */
   --media-radius: 2.5rem;
   --media-radius-flat: 1.25rem;
+  /* My Tops' rows' inset inside the media frame (WatchFeed): 32px desk,
+     24px phone. Media there touch the frame (Juan, 2026-12-09). */
+  --feed-pad: 2rem;
   /* The SCREEN beside a block of words — the game's 4:3 cabinet and every
      project card's capture share it, so the foot of the page reads as one
      standard: words in the stories' text column, a 4:3 screen in the rest,
@@ -168,6 +171,43 @@
      row → foot. One value, everywhere. */
   --gap-block: 2.5rem;
   --screen-w: min(100%, calc((100svh - 14rem) * 4 / 3));
+  /* WORDS OVER A PICTURE stand on ONE scrim (2026-12-09): Photos' post
+     caption, the Songs card's console, What I Watch's tiles. An eased
+     curve, clear at the top and 0.82 black at the foot; a surface picks
+     only how TALL it is (its padding), never its own stops. `--scrim-top`
+     is the same curve for words at a picture's head. `--scrim-ground` is
+     a phone card's name over its screen, which fades all the way into the
+     page's ground instead. */
+  --scrim: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0) 0%,
+    rgb(0 0 0 / 0.08) 15%,
+    rgb(0 0 0 / 0.24) 30%,
+    rgb(0 0 0 / 0.44) 45%,
+    rgb(0 0 0 / 0.62) 60%,
+    rgb(0 0 0 / 0.74) 75%,
+    rgb(0 0 0 / 0.82) 100%
+  );
+  --scrim-top: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0) 0%,
+    rgb(0 0 0 / 0.08) 15%,
+    rgb(0 0 0 / 0.24) 30%,
+    rgb(0 0 0 / 0.44) 45%,
+    rgb(0 0 0 / 0.62) 60%,
+    rgb(0 0 0 / 0.74) 75%,
+    rgb(0 0 0 / 0.82) 100%
+  );
+  --scrim-ground: linear-gradient(
+    to bottom,
+    rgb(13 13 13 / 0) 0%,
+    rgb(13 13 13 / 0.08) 16%,
+    rgb(13 13 13 / 0.28) 34%,
+    rgb(13 13 13 / 0.58) 54%,
+    rgb(13 13 13 / 0.84) 74%,
+    rgb(13 13 13 / 0.96) 90%,
+    rgb(13 13 13 / 1) 100%
+  );
 
   color-scheme: dark;
 }
@@ -287,6 +327,19 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* EVERY CONTROL TAKES THE SITE'S FACE (2026-12-09). Browsers give a
+   <button>, an <input>, a <select> and a <textarea> their own font (Arial
+   in Chrome) instead of the page's, so words put inside one drew in a
+   face nothing else on the site uses — "No audio" in the narrator did,
+   until Juan saw it. Only the family is reset: a control's size and
+   weight stay its own component's. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 /* One full-viewport snap section; content centers itself, the fixed header
@@ -608,6 +661,7 @@ html.is-jumping body {
   :root {
     --media-radius: 2rem;
     --media-radius-flat: 1rem;
+    --feed-pad: 1.5rem;
   }
 }
 
@@ -894,7 +948,13 @@ html.is-desk-safari .site-header > * {
      above it as `--cap-gap`, and the top fade never reaches past it onto
      what stands above — a title, a picture: words scrolled up under a
      title pressed against it — so the step is at least the fade's depth. */
-  --cap-fade: 1.15em;
+  /* The bottom fade's depth. 1.15em until 2026-12-09, when Juan still saw
+     the cut: deeper padding, the same six clear lines, so the seventh
+     dissolves over a line and a half instead of ending on an edge. */
+  --cap-fade: 2.25em;
+  /* The top one stays inside the 0.5em padding plus a little of the first
+     line, so scrolling never dims more than it did. */
+  --cap-fade-top: 1.15em;
   box-sizing: content-box;
   padding-top: 0.5em;
   margin-top: var(--cap-gap, 1rem);
@@ -929,14 +989,17 @@ html.is-desk-safari .site-header > * {
   margin-bottom: 0.5rem;
 }
 
-/* Eased, not linear — a straight ramp reads as an edge of its own. */
+/* Eased, not linear — a straight ramp reads as an edge of its own. Five
+   stops on a smooth S, so no single step in the ramp reads as a line. */
 [data-cap].is-scrolled {
   mask-image: linear-gradient(
     to bottom,
     transparent 0,
-    rgb(0 0 0 / 0.12) calc(var(--cap-fade) * 0.35),
-    rgb(0 0 0 / 0.45) calc(var(--cap-fade) * 0.65),
-    #000 var(--cap-fade)
+    rgb(0 0 0 / 0.05) calc(var(--cap-fade-top) * 0.15),
+    rgb(0 0 0 / 0.2) calc(var(--cap-fade-top) * 0.35),
+    rgb(0 0 0 / 0.5) calc(var(--cap-fade-top) * 0.6),
+    rgb(0 0 0 / 0.82) calc(var(--cap-fade-top) * 0.82),
+    #000 var(--cap-fade-top)
   );
 }
 
@@ -944,8 +1007,10 @@ html.is-desk-safari .site-header > * {
   mask-image: linear-gradient(
     to bottom,
     #000 calc(100% - var(--cap-fade)),
-    rgb(0 0 0 / 0.45) calc(100% - var(--cap-fade) * 0.65),
-    rgb(0 0 0 / 0.12) calc(100% - var(--cap-fade) * 0.35),
+    rgb(0 0 0 / 0.82) calc(100% - var(--cap-fade) * 0.82),
+    rgb(0 0 0 / 0.5) calc(100% - var(--cap-fade) * 0.6),
+    rgb(0 0 0 / 0.2) calc(100% - var(--cap-fade) * 0.35),
+    rgb(0 0 0 / 0.05) calc(100% - var(--cap-fade) * 0.15),
     transparent 100%
   );
 }
@@ -954,12 +1019,16 @@ html.is-desk-safari .site-header > * {
   mask-image: linear-gradient(
     to bottom,
     transparent 0,
-    rgb(0 0 0 / 0.12) calc(var(--cap-fade) * 0.35),
-    rgb(0 0 0 / 0.45) calc(var(--cap-fade) * 0.65),
-    #000 var(--cap-fade),
+    rgb(0 0 0 / 0.05) calc(var(--cap-fade-top) * 0.15),
+    rgb(0 0 0 / 0.2) calc(var(--cap-fade-top) * 0.35),
+    rgb(0 0 0 / 0.5) calc(var(--cap-fade-top) * 0.6),
+    rgb(0 0 0 / 0.82) calc(var(--cap-fade-top) * 0.82),
+    #000 var(--cap-fade-top),
     #000 calc(100% - var(--cap-fade)),
-    rgb(0 0 0 / 0.45) calc(100% - var(--cap-fade) * 0.65),
-    rgb(0 0 0 / 0.12) calc(100% - var(--cap-fade) * 0.35),
+    rgb(0 0 0 / 0.82) calc(100% - var(--cap-fade) * 0.82),
+    rgb(0 0 0 / 0.5) calc(100% - var(--cap-fade) * 0.6),
+    rgb(0 0 0 / 0.2) calc(100% - var(--cap-fade) * 0.35),
+    rgb(0 0 0 / 0.05) calc(100% - var(--cap-fade) * 0.15),
     transparent 100%
   );
 }
@@ -1228,5 +1297,303 @@ html.is-desk-safari .site-header > * {
 @media (prefers-reduced-motion: reduce) {
   .song-cue.is-playing .song-note {
     animation: none;
+  }
+}
+
+/* FEED SWITCH (Juan, 2026-12-09) — What I Watch and My Tops: a pill at
+   the frame's foot, over the media, at the site's floating height
+   (`--float-h`, 40px, the deck's arrows): their glass and hairline, its
+   chips mono 12px, the shown one washed in `--ink`, 12px up from the
+   foot on a desk; full width at the frame's head on a phone (below).
+   Feeds scroll `--feed-switch-clear` clear of it. */
+:root {
+  --feed-switch-bottom: 0.75rem;
+  --feed-switch-clear: calc(var(--float-h) + var(--feed-switch-bottom) + 0.75rem);
+}
+
+.feed-tabs {
+  position: absolute;
+  left: 50%;
+  bottom: var(--feed-switch-bottom);
+  z-index: 3;
+  display: flex;
+  gap: 0.125rem;
+  max-width: calc(100% - 1.5rem);
+  height: var(--float-h);
+  padding: 0.25rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  translate: -50% 0;
+  transition:
+    opacity var(--dur-quick) var(--ease),
+    visibility var(--dur-quick);
+}
+
+.feed-tab {
+  flex: none;
+  display: block;
+  /* The pill's 40px less its 0.25rem padding and 1px border, as one
+     line box, so a name in two spans stays one line. */
+  line-height: calc(var(--float-h) - 0.5rem - 2px);
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition:
+    color var(--hover),
+    background-color var(--hover);
+}
+
+.feed-tab:hover {
+  color: var(--ink);
+}
+
+.feed-tab[aria-selected='true'] {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+}
+
+.is-locked .feed-tabs {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* ON A PHONE THE SWITCH IS FULL WIDTH AT THE FRAME'S HEAD (Juan,
+   2026-12-10, after the pill at the foot and a line under the frame):
+   the same pill, 12px in from the frame's top and sides, its two chips
+   sharing its width, so it is the first thing under a thumb. Panes start
+   under it (`--feed-switch-clear`) and scroll beneath its glass.
+   FEEDS END JUST OVER THE CARD'S NAME on a phone (`--feed-foot-clear`,
+   Juan: 7rem was too much scroll): the last row stops 12px above the
+   name's ink, which stands 56px up from the frame's foot (measured,
+   `.screen-caption`); the scrim's faint top may lie over it. */
+@media (max-width: 48rem) {
+  :root {
+    --feed-foot-clear: 4.25rem;
+  }
+
+  .feed-tabs {
+    top: var(--feed-switch-bottom);
+    bottom: auto;
+    left: var(--feed-switch-bottom);
+    right: var(--feed-switch-bottom);
+    max-width: none;
+    translate: none;
+  }
+
+  /* Each chip starts at its own name and they share what is left, so
+     "Videos que me gustan" keeps its whole name on a 375px phone. */
+  .feed-tab {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 0.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+  }
+}
+
+/* FEED TILES (WatchFeed, PhotosFeed's Videos tab) — a YouTube video or
+   channel as a tile: What I Watch's liked videos and subscriptions, and
+   the Photos card's travel videos (VideoTiles.astro draws a video's
+   markup for both). One place so the two cards' video tiles never
+   drift. */
+/* Videos: Photos' tight grid, each tile the video's own 16:9 picture —
+   no blurred band around it (Juan, 2026-12-09: with the words on ONE
+   line there is room). Three across on a desktop; two on a phone, where
+   three left too little picture for the words. */
+.w-videos,
+.w-channels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+}
+
+/* Subscriptions are smaller than the videos (Juan, 2026-12-09): four
+   across at every width. */
+.w-channels {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* One tile for both: Photos' `.ig-tile` (press scale, picture eases in
+   on hover), with its words on the site's one scrim (`--scrim`). */
+.w-tile {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--surface);
+  text-decoration: none;
+  transition: transform var(--dur-micro) var(--ease);
+}
+
+/* The thumbnail is 4:3 with black bars, so `.w-shot` is the 16:9
+   window onto its middle, and the tile is that window. */
+.w-shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.w-tile .w-shot img {
+  position: absolute;
+  top: -16.667%;
+  left: 0;
+  height: 133.333%;
+}
+
+.w-channel-tile {
+  aspect-ratio: 1 / 1;
+}
+
+/* A VERTICAL video's preview is its 9:16 frame in the middle of the
+   4:3 picture (202.5 of 480 wide, from 138.75), with darkened copies
+   either side: the image is drawn 480 / 202.5 = 237.04% of the tile's
+   width, shifted 138.75 / 202.5 = 68.52% left, so only the frame shows.
+   Among wide videos the 16:9 tile is filled from the frame's middle.
+   A grid of mostly vertical videos takes 3:4 tiles (Instagram's crop of
+   a Reel; 9:16 read too tall, Juan 2026-12-13): a vertical frame is
+   16/9 of the tile's width high, the tile 4/3, so it is drawn 133.333%
+   of the tile's height from -16.667% — and a WIDE video there, its
+   picture 270 of the preview's 360 high, takes the same height and top
+   and is centred, (2.3704 - 1) / 2 = 68.52% left. */
+.w-tile.is-vertical .w-shot img {
+  left: -68.52%;
+  top: -108.02%;
+  width: 237.04%;
+  max-width: none;
+  height: auto;
+}
+
+.w-videos.is-vertical .w-tile.is-vertical .w-shot img {
+  top: -16.667%;
+}
+
+.w-videos.is-vertical {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.w-videos.is-vertical .w-shot {
+  aspect-ratio: 3 / 4;
+}
+
+.w-videos.is-vertical .w-tile:not(.is-vertical) .w-shot img {
+  left: -68.52%;
+  width: auto;
+  max-width: none;
+}
+
+.w-tile:active {
+  transform: scale(0.98);
+}
+
+.w-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform var(--dur-turn) var(--ease),
+    filter var(--dur-turn) var(--ease);
+}
+
+.w-tile:hover img {
+  transform: scale(1.03);
+}
+
+/* A channel's picture fills its square tile, as it is (Juan,
+   2026-12-09: no disc over a blurred copy); a channel with none shows
+   its initial. */
+.w-art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--ink-3);
+}
+
+.w-caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 2.5rem 0.75rem 0.625rem;
+  background: var(--scrim);
+  pointer-events: none;
+  transition: opacity var(--dur-turn) var(--ease);
+}
+
+/* ONE line each, title and channel, ending in an ellipsis (Juan,
+   2026-12-09), on a desk and a phone. */
+.w-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.w-channel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.6875rem;
+  color: var(--ink-2);
+}
+
+/* Locked: the grid stands blurred under its card's gate, as Photos'
+   does (the card's root carries `.is-locked`). */
+.is-locked .w-tile img {
+  filter: blur(28px) saturate(0.7) brightness(0.45);
+  transform: scale(1.22);
+}
+
+.is-locked .w-art {
+  filter: blur(28px) saturate(0.7) brightness(0.45);
+}
+
+.is-locked .w-caption {
+  opacity: 0;
+}
+
+@media (max-width: 48rem) {
+  .w-videos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .w-videos.is-vertical {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .w-title {
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+
+  .w-channel {
+    font-size: 0.625rem;
+  }
+
+  .w-caption {
+    padding: 1.5rem 0.4375rem 0.375rem;
   }
 }

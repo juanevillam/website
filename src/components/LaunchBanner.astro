@@ -1,12 +1,13 @@
 ---
 import T from './T.astro';
-import { RELEASES } from '../lib/releases';
 
 /**
- * LAUNCH BANNER — Sound Shaper went live on the App Store (2026-10-30)
- * and on the web at soundshaper.juanevillam.com (2026-11-05); the bar
- * now announces the web app. Juan wants the site to celebrate it: a bar across the very top of
- * the screen, over the hero.
+ * LAUNCH BANNER — a bar across the very top of the screen, over the hero,
+ * that announces what is newest on the site. It first celebrated Sound
+ * Shaper on the App Store (2026-10-30) and on the web (2026-11-05); since
+ * 2026-12-09 it names More of Me's two new sections, What I Watch and My
+ * Tops (Juan: the newest things, and he wants them seen). It opens What I
+ * Watch, the first of the two.
  *
  * The page is snapped full-height panels, so a bar IN the flow would be
  * snapped out of sight; it is fixed instead, and while it shows it lends
@@ -15,26 +16,23 @@ import { RELEASES } from '../lib/releases';
  *
  * Only over the hero: leaving it slides the bar away (and the pills back
  * up); coming back brings it again. Dismissed for good with its ×,
- * remembered (localStorage); without storage, for the visit.
- *
- * Renders nothing until the listing exists (lib/releases). Remove it from
- * Landing once the launch is old news.
+ * remembered (localStorage) under a key per announcement; without
+ * storage, for the visit.
  */
-const href = RELEASES.shaper.web;
+const href = '/more-of-me/what-i-watch';
 ---
 
 {
   href && (
-    <aside class="launch" data-launch hidden aria-label="Sound Shaper">
-      <a class="launch-link" href={href} target="_blank" rel="noopener">
-        <span class="launch-new">
-          <T k="launch.new" />
-        </span>
+    <aside class="launch" data-launch hidden aria-label="More of Me">
+      <a class="launch-link" href={href}>
         <span class="launch-text">
-          <T k="launch.shaper" />
+          <span class="launch-lead"><T k="launch.lead" /></span><span class="launch-lead-short"
+            ><T k="launch.leadShort" /></span
+          ><T k="launch.moreOfMe" />
         </span>
         <span class="launch-get">
-          <T k="launch.get" />
+          <span class="launch-get-text"><T k="launch.get" /></span>
           <svg viewBox="0 0 12 12" aria-hidden="true">
             <path d="M4.5 2.5 L8 6 L4.5 9.5" />
           </svg>
@@ -56,8 +54,8 @@ const href = RELEASES.shaper.web;
   const bar = document.querySelector<HTMLElement>('[data-launch]');
   const hero = document.getElementById('top');
   const root = document.documentElement;
-  // A new key per launch, so someone who closed the App Store bar sees this one.
-  const KEY = 'launch-banner:shaper-web';
+  // A new key per announcement, so someone who closed the last one sees this.
+  const KEY = 'launch-banner:more-of-me-sections';
   if (bar && hero) {
     let gone = false;
     try {
@@ -137,15 +135,8 @@ const href = RELEASES.shaper.web;
     line-height: 1.3;
     text-decoration: none;
   }
-  .launch-new {
-    flex: none;
-    padding: 0.125rem 0.5rem;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--ground);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+  .launch-lead-short {
+    display: none;
   }
   .launch-text {
     min-width: 0;
@@ -222,8 +213,16 @@ const href = RELEASES.shaper.web;
       padding: 0 2.5rem 0 1rem;
       justify-content: flex-start;
     }
-    .launch-new {
+    .launch-get-text {
       display: none;
+    }
+    /* "New:" in place of "New sections:", so the two names fit a 390px
+       phone in every language. */
+    .launch-lead {
+      display: none;
+    }
+    .launch-lead-short {
+      display: inline;
     }
   }
   @media (prefers-reduced-motion: reduce) {

@@ -289,7 +289,8 @@ const personLd =
           : box.dataset.cap;
         const cs = getComputedStyle(box);
         const padTop = parseFloat(cs.paddingTop);
-        const fade = parseFloat(cs.paddingBottom) || lh * 1.15;
+        // `--cap-fade` (2.25em) before `is-overflow` gives it as padding.
+        const fade = parseFloat(cs.paddingBottom) || parseFloat(cs.fontSize) * 2.25;
         let lines = want && want !== 'fill' ? Number(want) : LINES;
         if (want === 'fill') {
           const section = box.closest('section');
@@ -301,7 +302,11 @@ const personLd =
             .map(el => el.getBoundingClientRect().bottom);
           const below = after.length ? Math.max(...after) - r.bottom : 0;
           const top = r.top - (section?.getBoundingClientRect().top ?? 0);
-          const room = innerHeight - dockReserve() - top - padTop - fade - below;
+          // Only the first 1.15em of the fade counts against the room: the
+          // deeper tail (2026-12-09) is nearly clear and may sit over the
+          // air above the dock, so a phone keeps the lines it had.
+          const fadeRoom = Math.min(fade, parseFloat(cs.fontSize) * 1.15);
+          const room = innerHeight - dockReserve() - top - padTop - fadeRoom - below;
           const baseLines = box.dataset.cap ? Number(box.dataset.cap) : LINES;
           const maxLines = phoneQuery.matches ? baseLines * 2 : baseLines;
           lines = Math.min(maxLines, Math.max(3, Math.floor(room / lh)));

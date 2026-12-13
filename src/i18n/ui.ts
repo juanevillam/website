@@ -31,6 +31,9 @@ const en = {
   'share.copied': 'Copied',
   visit: 'visit',
   listen: 'Listen',
+  // Inside the play circle, disabled, on a card Juan did not record: two
+  // the toast the play-off circle raises when hovered or tapped.
+  'narration.none': 'This section has no audio.',
   pause: 'Pause',
   'soon.close': 'Dismiss',
   // The hero's greeting over the wordmark — the one word that shows at a
@@ -40,13 +43,14 @@ const en = {
   // The store tag's status while an app has no listing (StoreBadges).
   'store.soon': 'Coming Soon',
   // The launch banner over the hero (LaunchBanner), while an app is new.
-  'launch.new': 'New',
-  'launch.shaper': 'Sound Shaper is now on the web.',
-  'launch.get': 'Open It',
+  'launch.lead': 'New sections: ',
+  'launch.leadShort': 'New: ',
+  'launch.moreOfMe': 'What I Watch · My Tops',
+  'launch.get': 'Take a Look',
   'store.web': 'Open on the',
   'store.github': 'Source on',
   'hero.caption':
-    "Hi, I am Juan Esteban Villa Mendoza and I love making software. I like to do it the way I like to play video games, and that is going for the platinum. I also think it is the closest thing you have to magic because if you can imagine something and find a way to create it, you can create literally anything. And if you combine that software with any hardware, you can create even cooler things. This is my website, and I hope you like it. I only set one challenge for myself while making it, and that was not to follow any references, zero, because I wanted to make it my own. The best way I found for that was to literally record myself and narrate every section. Here you will find projects, events I have been to, the things I like, and more things that I would like to share with you in the future. I hope you like it. Welcome.",
+    'Hi, I am Juan Esteban Villa Mendoza and I love making software. I like to do it the way I like to play video games, and that is going for the platinum. I also think it is the closest thing you have to magic because if you can imagine something and find a way to create it, you can create literally anything. And if you combine that software with any hardware, you can create even cooler things. This is my website, and I hope you like it. I only set one challenge for myself while making it, and that was not to follow any references, zero, because I wanted to make it my own. The best way I found for that was to literally record myself and narrate every section. Here you will find projects, events I have been to, the things I like, and more things that I would like to share with you in the future. I hope you like it. Welcome.',
   'footer.social': 'Social',
   'footer.legal': 'Legal',
   'footer.links': 'Links',
@@ -84,7 +88,7 @@ const en = {
   'shaper.s3.p1':
     "This is where the name Sound Shaper comes from: you shape sound. As I mentioned, from here you can change the equalizer, the presets, the Echo and Next Room filters, and DJ Juan. And I almost forgot: from here you can also access the playback speed selector to make the sound fast, ultra fast, slow, or really slow, and preserve the pitch of the original song so it doesn't sound distorted like on YouTube Music at 0.5x. That is what it solves here. The Shape screen is the reason why Sound Shaper exists.",
   'shaper.s3.p2':
-    "Building this screen was the most fun part of Sound Shaper. Here is an example of how DÁKITI by Bad Bunny sounds in Sound Shaper in DJ Juan mode, slowly changing the pace, the bass, and adding filters, though you can make even better sets with Sound Shaper. The parts of DÁKITI I like most in Sound Shaper are those hooks, and sorry for my whistling attempt. As I record all these videos, you get to see yourself getting more confident, and I can make this video longer simply because this is my first personal website, mine.",
+    'Building this screen was the most fun part of Sound Shaper. Here is an example of how DÁKITI by Bad Bunny sounds in Sound Shaper in DJ Juan mode, slowly changing the pace, the bass, and adding filters, though you can make even better sets with Sound Shaper. The parts of DÁKITI I like most in Sound Shaper are those hooks, and sorry for my whistling attempt. As I record all these videos, you get to see yourself getting more confident, and I can make this video longer simply because this is my first personal website, mine.',
   'shaper.s4.p1':
     "For Clips, I was very inspired by Apple's Voice Memos app, which is the app I use to record ideas for my website and for Sound Shaper instead of sending myself WhatsApp messages, I just record and transcribe them. From here it is really easy to create clips of the songs you like.",
   'shaper.s4.p2':
@@ -123,13 +127,11 @@ const en = {
   'events.title': 'Highlights',
   'events.arcade': 'Arcade Game',
   'events.arcade.when': 'Jul 2026',
-  'events.hackathon': 'Hackathon',
   'events.alegria.when': 'Oct 2025',
   'events.alegria.body':
     "One afternoon, [Pastor](pastor), a friend of mine since elementary and high school, texted me after a while without talking to invite me as the fourth member of the team he was building with his college friends [César](cesar) and [Alejandro](ale) for the AlegrIA Hackathon 2025 in Caracas, at [Yummy](yummy)'s headquarters. The Juan from six months earlier probably would have said no out of laziness or fear of not even getting accepted, but this time I said yes because at the very least I would learn a lot and grow. Out of more than a thousand applicants, we made it into the 100 selected to go to Caracas. It was organized by Yummy, [Cashea](cashea), [Slash](slash), and AlegrIA Labs. We didn't win and didn't even make the top 10, but it was my first hackathon ever and I learned a ton, not only about how a hackathon works, since this one was focused on building a real startup in 36 to 48 hours, but also about myself and how I handle intense pressure and little sleep. We had online talks with Vicente Zavarce from Yummy and [Pedro Vallenilla](pedro) from Cashea, and Víctor Cárdenas from Slash was there live coaching us on our idea. Our Airbnb was right across from the Cubo Negro where Yummy's headquarters are, and I wouldn't change a single thing about that experience or my team. They gave us shirts, tote bags, caps, and keychains, but what I always keep most is the lanyard ID: ours says Tech Bros and Juan Villa, AlegrIA Labs. That hackathon accelerated my shift from being purely a technical employee to focusing on startups: in tech you can build products, but learning to sell them, market them, and build a company on top of them is another level. I'm really glad it happened, that was AlegrIA Hackathon 2025 in Caracas.",
   'events.alegria.m':
     "My first hackathon, in Caracas at [Yummy](yummy)'s headquarters with [Pastor](pastor), [César](cesar), and [Alejandro](ale). No prize, but talks from Yummy, [Cashea](cashea), and [Slash](slash) that pushed me into the startup world.",
-  'events.summit': 'Summit',
   'events.platanus.when': 'Oct 2026',
   'events.platanus.body':
     "We were at the [Startup Venezuela Summit](summit) 2026 in Caracas, and right after it ended we went straight to [Platanus Hack](platanus) 2026, my second hackathon, and once again at [Yummy](yummy)'s headquarters. It was a full, exhausting week, yet compared to any normal week in 2026, that week in October was on a completely different scale. At the Startup Venezuela Summit you learn a ton from people building cool things, and right after it we jumped into Platanus Hack, where the technical level was much higher. We didn't win again, but the product we built was on another scale too, and the growth since my first hackathon a year earlier was clear: across those 36 hours I stayed calm and focused, and our team communication, again with [Pastor](pastor), [César](cesar), and [Alejandro](ale), was way better. We met so many new people and made great friends at both the Summit and the hackathon. Platanus Ventures runs these hackathons to spot strong technical talent, and in 2026 they did a Latin America tour across Argentina, Mexico, Colombia, and Caracas, and the technical level in Caracas was amazing. One takeaway that really stuck with me from that week is that everyone has the same 24 hours a day: building a startup takes 12 to 16 hours a day either way, and while some people solve regional problems, which is great, others aim for global scale. I think of life like a baseball game when it's your turn at bat and you only get one shot: would you aim for first base or swing for a home run? You should aim for the home run. Why build something small when you can try to change the world? From those two events I also kept both lanyards: the Startup Venezuela Summit one, and the Platanus Hack card that fits in your wallet with an NFC chip I customized to open juanevillam.com. I'm collecting them like Infinity Stones. I wouldn't change a single second of that week.",
@@ -137,8 +139,9 @@ const en = {
     "One packed week in Caracas: [Startup Venezuela Summit](summit) followed straight by [Platanus Hack](platanus) at [Yummy](yummy)'s headquarters, higher technical level, new friends, and swinging for the home run.",
   'likes.title': 'More of Me',
   'likes.cosmos.name': 'Cosmos',
+  'likes.cosmos.gateBody': 'Sign in with Google to see the pictures.',
   'likes.cosmos.body':
-    "Space has always fascinated me: when you look at it or try to understand it, the scale is amazing. Everything that has happened in human history happened on planet Earth, one of the planets in the solar system, which is one of many systems in the Milky Way galaxy, which is one of many galaxies in our cluster, inside a megacluster and superclusters beyond. Thinking about that puts you in your place, not even as a human, just as a living being, because out there all of that is happening while here people are happy, sad, healthy, sick, being born, dying, graduating, or getting married. I believe that ever since humanity discovered fire, we were destined to create beings more advanced than us, AI, and there is no nobler mission for humanity than becoming multi-planetary, multi-galactic, and eventually spanning sectors of the universe like Star Wars. I always say I would have loved to be born in the year 10,000 or 1,000,000 instead of the 2000s. Unless something catastrophic happens, there is no limit in the stars. To truly achieve that, though, humanity has to pursue immortality because we are a complex mind inside a very fragile body, you can die just from falling down the stairs. The closest star beyond the Sun is four light-years away, eight round-trip, and there are countless stars in the observable universe. Rather than medicine, the path to immortality might be extracting your consciousness into a replicated supercomputer so if your physical robot avatar is destroyed in an accident, your mind simply loads into another one and you can truly explore the cosmos. Here are the [James Webb](webb) and [Hubble](hubble) photos I love: when I first got into space I could stare at them for hours listening to music, one by one. For me there is nothing more real than these images. You can get to know me more by understanding these photos than from any social media post. Becoming a universal species is the greatest mission humanity can have, with immortality as a fun side quest. I hope you love these photos as much as I do.",
+    'Space has always fascinated me: when you look at it or try to understand it, the scale is amazing. Everything that has happened in human history happened on planet Earth, one of the planets in the solar system, which is one of many systems in the Milky Way galaxy, which is one of many galaxies in our cluster, inside a megacluster and superclusters beyond. Thinking about that puts you in your place, not even as a human, just as a living being, because out there all of that is happening while here people are happy, sad, healthy, sick, being born, dying, graduating, or getting married. I believe that ever since humanity discovered fire, we were destined to create beings more advanced than us, AI, and there is no nobler mission for humanity than becoming multi-planetary, multi-galactic, and eventually spanning sectors of the universe like Star Wars. I always say I would have loved to be born in the year 10,000 or 1,000,000 instead of the 2000s. Unless something catastrophic happens, there is no limit in the stars. To truly achieve that, though, humanity has to pursue immortality because we are a complex mind inside a very fragile body, you can die just from falling down the stairs. The closest star beyond the Sun is four light-years away, eight round-trip, and there are countless stars in the observable universe. Rather than medicine, the path to immortality might be extracting your consciousness into a replicated supercomputer so if your physical robot avatar is destroyed in an accident, your mind simply loads into another one and you can truly explore the cosmos. Here are the [James Webb](webb) and [Hubble](hubble) photos I love: when I first got into space I could stare at them for hours listening to music, one by one. For me there is nothing more real than these images. You can get to know me more by understanding these photos than from any social media post. Becoming a universal species is the greatest mission humanity can have, with immortality as a fun side quest. I hope you love these photos as much as I do.',
   // More of Me's Songs card and its player (SongsPlayer): the Shape
   // sheet's words are Sound Shaper's own (its i18n/translations.ts).
   'likes.songs.name': 'Songs',
@@ -194,28 +197,41 @@ const en = {
   'shape.autoDjMode.off': 'Off',
   'shape.autoDjMode.sound': 'This Song',
   'shape.autoDjMode.all': 'All Songs',
-  'likes.photos.name': 'Photos',
+  'likes.photos.name': 'Photos and Videos',
   'likes.photos.meta': 'Life',
   'likes.photos.meta2': 'Travels',
   'likes.photos.body':
     'I basically stopped posting my photos and stories on social media to start sharing them here, because I want to centralize everything on this platform I built. So if you want to see my Instagram, here are my photos.',
   'photos.posts': 'posts',
   'photos.likes': 'likes',
-  'photos.grid': 'Grid',
-  'photos.feed': 'Feed',
   'photos.back': 'Grid',
   'photos.like': 'Like',
   'photos.doubleTap': 'Double-tap to like',
-  'photos.gateTitle': 'Photos',
-  'photos.gateBody':
-    'Sign in with Google to see my photos.',
+  'photos.gateTitle': 'Photos and Videos',
+  'photos.tabPhotos': 'Photos',
+  'photos.tabVideos': 'Videos',
+  'photos.gateBody': 'Sign in with Google to see my photos and videos.',
   'photos.gateName': 'Your name',
   'photos.gateEmail': 'your@email.com',
   'photos.gateContinue': 'Continue with Google',
   'photos.gateError': 'Could not verify your Google account. Try again.',
-  'photos.lock': 'Sign out',
   'photos.mute': 'Mute or unmute video',
   'lang.zhNotice': 'Narration audio is in English, with Chinese subtitles.',
+  'likes.watch.name': 'What I Watch',
+  'likes.watch.body':
+    "Here I share the YouTube videos I've liked and the channels I'm subscribed to. I've watched a ton of videos and subscribed to a ton of channels, but these are the ones really worth remembering.",
+  'likes.tops.name': 'My Tops',
+  'likes.tops.body':
+    "Here I share my top movies and my top video games, in order. I made them in Topper, and if I had kept Topper going, you'd be seeing them there. Since I stopped working on it, I'm sharing them here anyway.",
+  'tops.gateBody': 'Sign in with Google to see my top movies and games.',
+  'watch.videos': 'Liked Videos',
+  'watch.channels': 'Subscriptions',
+  'watch.movies': 'Movies',
+  'watch.games': 'Games',
+  'tops.movies': 'Top Movies',
+  'tops.games': 'Top Video Games',
+  'watch.gateTitle': 'What I Watch',
+  'watch.gateBody': 'Sign in with Google to see what I watch.',
 };
 
 export type UIKey = keyof typeof en;
@@ -230,13 +246,15 @@ export const ui: Record<Locale, Record<UIKey, string>> = {
     'share.copied': 'Copiado',
     visit: 'visitar',
     listen: 'Escuchar',
+    'narration.none': 'Esta sección no tiene audio.',
     pause: 'Pausar',
     'soon.close': 'Cerrar',
     'hero.hi': 'Hola',
     'store.soon': 'Próximamente',
-    'launch.new': 'Nuevo',
-    'launch.shaper': 'Sound Shaper ya está en la web.',
-    'launch.get': 'Ábrela',
+    'launch.lead': 'Secciones nuevas: ',
+    'launch.leadShort': 'Nuevo: ',
+    'launch.moreOfMe': 'Lo que veo · Mis tops',
+    'launch.get': 'Échales un vistazo',
     'store.web': 'Ábrela en la',
     'store.github': 'Código en',
     'hero.caption':
@@ -311,13 +329,11 @@ export const ui: Record<Locale, Record<UIKey, string>> = {
     'events.title': 'Destacados',
     'events.arcade': 'Juego arcade',
     'events.arcade.when': 'jul 2026',
-    'events.hackathon': 'Hackathon',
     'events.alegria.when': 'oct 2025',
     'events.alegria.body':
       'Una tarde, [Pastor](pastor), un amigo mío de primaria y secundaria con quien tenía tiempo sin hablar, me escribió para proponerme ser el cuarto integrante de su equipo junto a [César](cesar) y [Alejandro](ale), amigos suyos de la universidad, para la AlegrIA Hackathon 2025 en Caracas. Organizada por [Yummy](yummy), [Cashea](cashea), [Slash](slash) y AlegrIA Labs, era de las primeras hackathons de ese calibre en Venezuela. Tal vez el Juan de seis meses antes habría dicho que no por pena, flojera o miedo a aplicar y no quedar, pero dije que sí porque como mínimo me llevaría muchos aprendizajes. Aplicaron más de mil personas y quedamos entre las 100 seleccionadas para ir a las oficinas de Yummy en Caracas. Era mi primera hackathon. No ganamos ni quedamos en el top 10, pero aprendí demasiado: era una hackathon muy enfocada en construir una startup real, un negocio coherente que se venda, y además aprendí muchísimo sobre mí mismo y cómo me desenvuelvo bajo presión constante y poco sueño. El equipo hizo match enseguida, nuestro Airbnb estaba justo frente al Cubo Negro y no cambiaría nada. Tuvimos ponencias de Vicente Zavarce y [Pedro Vallenilla](pedro) por videollamada, y a Víctor Cárdenas de Slash en vivo dándonos coaching. De la merch que nos dieron, gorras, llaveros, camisa, tote bag, lo que siempre guardo es el lanyard identificador: dice Juan Villa y Tech Bros, el nombre de nuestro equipo, y verlo me teletransporta a esos momentos. Fue un punto de adelanto hacia el Juan que quiere montar startups en vez de trabajar solo como empleado: si sabes de tecnología puedes crear productos digitales, pero tienes que salir a aprender cómo vender tus ideas. Eso fue la AlegrIA Hackathon 2025 en Caracas.',
     'events.alegria.m':
       'Mi primera hackathon, en las oficinas de [Yummy](yummy) en Caracas junto a [Pastor](pastor), [César](cesar) y [Alejandro](ale). Sin premio, pero con charlas de Yummy, [Cashea](cashea) y [Slash](slash) que me empujaron al mundo startup.',
-    'events.summit': 'Summit',
     'events.platanus.when': 'oct 2026',
     'events.platanus.body':
       'Estuvimos en el [Startup Venezuela Summit](summit) 2026 en Caracas y, justo saliendo de ese evento, fuimos directo a la [Platanus Hack](platanus), mi segunda hackathon, y me dio risa porque las dos que he hecho han sido en las oficinas de [Yummy](yummy) en Caracas. Esta segunda tampoco la ganamos, con el mismo team 1%, pero aprendí aún más que en la anterior. Fue mucho más técnica: Platanus Ventures tiene su rama de hackathons y este 2026 hicieron un tour por Latinoamérica pasando por Argentina, Ciudad de México, Bogotá y Caracas, y el nivel técnico acá estuvo muy fino. Todo lo que aprendí en la anterior lo apliqué en esta: dominé el arte de pasar horas sin dormir manteniendo la mente calmada y enfocada en construir algo mucho más ambicioso. La organización estuvo increíble, hasta nos quedamos a dormir una noche en los headquarters de Yummy, con [Cashea](cashea) patrocinando de nuevo. Fue una semana súper cansada pero en otra escala: en el Startup Summit tuvimos charlas de [Pedro Vallenilla](pedro), Víctor Cárdenas de [Slash](slash) y muchísimas ponencias brutales, y salir directo a la hackathon la hizo inolvidable. Lo que más se me quedó grabado de esa semana es que todos tenemos las mismas 24 horas al día: hay startups que dedican 16 horas a resolver algo de una escala y otras que con esas mismas horas apuntan a algo global. La vida es como un partido de béisbol: cuando te toca batear y tienes una sola oportunidad, es mejor intentar botarla de home run que asegurar primera base. Vamos a ver si en una tercera hackathon se da porque la tercera es la vencida. De la merch me guardé los dos lanyards: el del Startup Venezuela Summit y la tarjeta de Platanus Hack con chip NFC, que personalicé para abrir juanevillam.com al acercarla a un teléfono. Ya llevo tres identificadores en mi guantelete del infinito y no cambiaría ni un solo segundo de esa experiencia.',
@@ -325,6 +341,7 @@ export const ui: Record<Locale, Record<UIKey, string>> = {
       'Una semana intensa en Caracas: [Startup Venezuela Summit](summit) seguido directo por [Platanus Hack](platanus) en las oficinas de [Yummy](yummy), mayor nivel técnico, nuevos amigos y apuntar al home run.',
     'likes.title': 'Más de mí',
     'likes.cosmos.name': 'Cosmos',
+    'likes.cosmos.gateBody': 'Inicia sesión con Google para ver las imágenes.',
     'likes.cosmos.body':
       'El planeta Tierra es uno de los planetas del sistema solar, que es uno de los múltiples sistemas de la Vía Láctea, que forma parte de un cúmulo, un supercúmulo y megaclústers con tantas galaxias, estrellas y planetas que te pone en tu lugar como ser vivo: todo lo que ha pasado y pasa ahora mismo, gente feliz, triste, enferma, sana, naciendo, muriendo, casándose, ocurre en este planetica, que es nada frente a un universo indiferente. Estas fotos del [James Webb](webb) y del [Hubble](hubble) me fascinan, no tengo manera de rankearlas porque para mí no hay nada más real que ellas. Creo que desde que el humano descubrió el fuego estaba destinado a crear a los seres que lo reemplazarían, como la inteligencia artificial, y si nada nos extingue estamos destinados a dominar las estrellas. Siempre digo que me habría gustado nacer en el año 10.000, 100.000 o un millón, en un mundo como Star Wars que abarque galaxias enteras y sectores del universo observable. Para lograr esa exploración espacial, cuando la estrella más cercana aparte del Sol está a cuatro años luz de ida y cuatro de vuelta, hace falta alcanzar la inmortalidad, porque somos una mente compleja en un cuerpo físico muy frágil. No con medicina, sino quizás extrayendo tu conciencia a una supercomputadora replicada en múltiples puntos del universo: si tu cuerpo robótico sufre un accidente, cargas tu conciencia en otro robot y puedes vivir hasta que se consuma la última estrella. Ser inmortal encerrado en la Tierra aburriría, pero en el universo entero sería increíble. Comparto estas fotos aquí porque si las miras desde este punto de vista me conoces mucho más que por cualquier cantidad de posts en redes sociales. Si con algo te quedas de esta sección, que sea con el amor por el espacio y el sueño de convertirnos en una especie universal. Gracias por escucharme.',
     'likes.songs.name': 'Canciones',
@@ -380,28 +397,44 @@ export const ui: Record<Locale, Record<UIKey, string>> = {
     'shape.autoDjMode.off': 'No',
     'shape.autoDjMode.sound': 'Esta canción',
     'shape.autoDjMode.all': 'Todas',
-    'likes.photos.name': 'Fotos',
+    'likes.photos.name': 'Fotos y videos',
     'likes.photos.meta': 'Vida',
     'likes.photos.meta2': 'Viajes',
     'likes.photos.body':
-      'Dejé de publicar fotos en redes sociales y armé esta sección en mi página para centralizarlo todo aquí y tener más control de quién las ve. Poco a poco todo lo social mío va a vivir en mi página web, ya solo faltaría hacer mi propia app de chat para hablar conmigo, mentira, eso ya es mucho. Aquí están mis fotos.',
+      'Dejé de publicar fotos en redes sociales y armé esta sección en mi página para centralizarlo todo aquí y tener más control de quién las ve. Poco a poco todo lo social mío va a vivir en mi página web, ya solo faltaría hacer mi propia app de chat para hablar conmigo, mentira, eso ya es mucho. Aquí están mis fotos (y videos).',
     'photos.posts': 'publicaciones',
     'photos.likes': 'me gusta',
-    'photos.grid': 'Cuadrícula',
-    'photos.feed': 'Feed',
     'photos.back': 'Cuadrícula',
     'photos.like': 'Me gusta',
     'photos.doubleTap': 'Doble toque para dar me gusta',
-    'photos.gateTitle': 'Fotos',
-    'photos.gateBody':
-      'Inicia sesión con Google para ver mis fotos.',
+    'photos.gateTitle': 'Fotos y videos',
+    'photos.tabPhotos': 'Fotos',
+    'photos.tabVideos': 'Videos',
+    'photos.gateBody': 'Inicia sesión con Google para ver mis fotos y videos.',
     'photos.gateName': 'Tu nombre',
     'photos.gateEmail': 'tu@correo.com',
     'photos.gateContinue': 'Continuar con Google',
-    'photos.gateError': 'No se pudo verificar tu cuenta de Google. Intenta de nuevo.',
-    'photos.lock': 'Cerrar sesión',
+    'photos.gateError':
+      'No se pudo verificar tu cuenta de Google. Intenta de nuevo.',
     'photos.mute': 'Silenciar o activar audio',
-    'lang.zhNotice': 'El audio de narración está en inglés con subtítulos en chino.',
+    'lang.zhNotice':
+      'El audio de narración está en inglés con subtítulos en chino.',
+    'likes.watch.name': 'Lo que veo',
+    'likes.watch.body':
+      'Aquí les comparto los videos de YouTube que me han gustado y los canales a los que estoy suscrito. He visto muchísimos videos y me he suscrito a muchísimos canales, pero estos son los que de verdad vale la pena recordar.',
+    'likes.tops.name': 'Mis tops',
+    'likes.tops.body':
+      'Aquí les comparto mi top de películas y mi top de videojuegos, en orden. Los armé en Topper, y si hubiese seguido con Topper, los estarían viendo allí. Como lo terminé, se los comparto aquí igualmente.',
+    'tops.gateBody':
+      'Inicia sesión con Google para ver mi top de películas y de videojuegos.',
+    'watch.videos': 'Videos que me gustan',
+    'watch.channels': 'Suscripciones',
+    'watch.movies': 'Películas',
+    'watch.games': 'Videojuegos',
+    'tops.movies': 'Top películas',
+    'tops.games': 'Top videojuegos',
+    'watch.gateTitle': 'Lo que veo',
+    'watch.gateBody': 'Inicia sesión con Google para ver lo que veo.',
   },
   zh: {
     'meta.title': 'juanevillam',
@@ -411,13 +444,15 @@ export const ui: Record<Locale, Record<UIKey, string>> = {
     'share.copied': '已拷贝',
     visit: '访问',
     listen: '收听',
+    'narration.none': '这个版块没有录音。',
     pause: '暂停',
     'soon.close': '关闭',
     'hero.hi': '你好',
     'store.soon': '即将推出',
-    'launch.new': '新',
-    'launch.shaper': 'Sound Shaper 现已推出网页版。',
-    'launch.get': '打开',
+    'launch.lead': '新版块：',
+    'launch.leadShort': '新：',
+    'launch.moreOfMe': '“我在看的”、“我的榜单”',
+    'launch.get': '去看看',
     'store.web': '打开',
     'store.github': '查看源码',
     'hero.caption':
@@ -491,13 +526,11 @@ export const ui: Record<Locale, Record<UIKey, string>> = {
     'events.title': '精选',
     'events.arcade': '街机游戏',
     'events.arcade.when': '2026 年 7 月',
-    'events.hackathon': '黑客松',
     'events.alegria.when': '2025 年 10 月',
     'events.alegria.body':
       '一天下午，我从小学到高中的老朋友 [Pastor](pastor) 在久未联系后给我发消息，邀请我作为第四名成员，和他的大学朋友 [César](cesar)、[Alejandro](ale) 一起参加在加拉加斯 [Yummy](yummy) 总部举办的 AlegrIA Hackathon 2025。半年前的我多半会因为犯懒或害怕连报名都选不上而拒绝，但这一次我答应了，心想哪怕什么都没拿到，至少也能学到很多并获得成长。上千名报名者中，我们入选了前 100 名去到加拉加斯。这场活动由 Yummy、[Cashea](cashea)、[Slash](slash) 和 AlegrIA Labs 联合举办。我们没能拿奖、也没进前十，但这是我人生第一次黑客松，收获巨大，不仅了解了 36 到 48 小时打造一家真正创业产品的节奏，也更看清了自己在高压和缺觉下的状态。我们线上听了 Yummy 的 Vicente Zavarce 和 Cashea 的 [Pedro Vallenilla](pedro) 分享，Slash 的 Víctor Cárdenas 也在现场亲自辅导我们的点子。我们住的 Airbnb 就在 Yummy 总部所在的 Cubo Negro 对面，这段经历和队友我一分一秒都不想改变。现场发了 T 恤、帆布包、帽子和钥匙扣，但我最爱珍藏的还是活动胸牌，上面写着 Tech Bros 和 Juan Villa、AlegrIA Labs。那场黑客松加速了我从纯技术打工者向创业心态的转变：懂技术可以做出产品，但学会销售、推广并在其上建立公司是完全不同的层次。我非常庆幸参加了那场加拉加斯 AlegrIA Hackathon 2025。',
     'events.alegria.m':
       '我的人生第一场黑客松，在加拉加斯 [Yummy](yummy) 总部与 [Pastor](pastor)、[César](cesar) 和 [Alejandro](ale) 组队。没有拿奖，但 Yummy、[Cashea](cashea) 和 [Slash](slash) 的分享把我推向了创业世界。',
-    'events.summit': '峰会',
     'events.platanus.when': '2026 年 10 月',
     'events.platanus.body':
       '我们参加了在加拉加斯举办的 2026 [Startup Venezuela Summit](summit)，峰会刚一结束就马不停蹄去了 [Platanus Hack](platanus) 2026，这是我的第二场黑客松，而且又是在 [Yummy](yummy) 总部。那一整周非常累，但比起 2026 年任何普通的一周，十月的那一周完全不在一个量级。在 Startup Venezuela Summit 上向无数做着酷产品的创业者学到了很多，紧接着冲进技术门槛更高的 Platanus Hack。我们依然没有拿奖，但做出的产品同样上了新台阶，相比一年前第一场黑客松进步显而易见：那 36 小时里我始终冷静专注，再次与 [Pastor](pastor)、[César](cesar) 和 [Alejandro](ale) 组队的沟通也顺畅得多。峰会和黑客松上我们都认识了超多新朋友。Platanus Ventures 通过黑客松发掘硬核技术人才，2026 年他们把赛事做成了拉美巡回赛，走过阿根廷、墨西哥、哥伦比亚来到加拉加斯，现场的技术水准令人惊艳。那一周最深印在我脑海里的体会是：每个人每天都只有 24 小时，做创业项目同样要每天投入 12 到 16 小时，有人解决区域问题这很好，也有人把目光投向全球规模。我常把人生比作棒球赛，轮到你上场击球且只有一次机会时，你是稳妥跑向一垒，还是全力挥棒冲击本垒打？应该瞄准本垒打。既然同样全力以赴，为什么不试着改变世界？这两场活动的胸牌我都珍藏着：Startup Venezuela Summit 的吊牌，还有能塞进钱包的 Platanus Hack 卡片，我把里面的 NFC 芯片设成了靠近手机就打开 juanevillam.com。我正像收集无限宝石一样把它们收进我的无限手套。那一周的每一秒我都绝不愿改变。',
@@ -505,6 +538,7 @@ export const ui: Record<Locale, Record<UIKey, string>> = {
       '加拉加斯充实的一周：[Startup Venezuela Summit](summit) 紧接 [Yummy](yummy) 总部的 [Platanus Hack](platanus)，更高的技术水准、新朋友，以及全力冲击本垒打。',
     'likes.title': '更多关于我',
     'likes.cosmos.name': '宇宙',
+    'likes.cosmos.gateBody': '使用 Google 登录以查看这些图片。',
     'likes.cosmos.body':
       '太空一直让我着迷：当你仰望并试着理解它时，那种尺度令人震撼。人类历史上发生过的一切都在地球上，太阳系众多行星之一，而太阳系只是银河系无数恒星系之一，银河系又只是星系团、超星系团乃至巨型结构中的沧海一粟。想到这里，你就会认清自己的位置，不只是作为人类，而是作为生命，外面宇宙浩瀚运转，而这里有人欢喜、有人悲伤、有人健康、有人生病、有人降生、有人离去、有人毕业、有人结婚。我相信自从人类发现火的那一刻起，就注定要创造出比我们更高级的存在，人工智能，而且全人类最崇高的使命莫过于成为跨行星、跨星系，甚至像《星球大战》那样跨越宇宙扇区的物种。我常说真希望自己出生在公元一万年或一百万年，而不是 2000 年代。只要不发生毁灭性灾难，星辰大海就没有尽头。但要真正做到这一点，人类必须追求永生，因为我们拥有复杂的大脑，却住在极其脆弱的躯壳里，甚至下楼摔一跤都可能丧命。除太阳外最近的恒星距离我们四光年、往返八光年，而可观测宇宙中有数不清的恒星。比起药物，永生之路或许是将意识提取到多点备份的超级计算机中，就算物理世界里的机器人化身遇险损毁，你的意识也能加载到另一台机器里，真正去探索宇宙。这些就是我深爱的[詹姆斯·韦伯](webb)与[哈勃](hubble)照片：刚迷上宇宙时，我能戴着耳机听歌一张张看上几个小时。对我来说没有什么比这些照片更真实，看懂这些照片，比看我所有的社交媒体动态都更能了解我。成为宇宙物种是人类最伟大的使命，永生则是顺带解开的有趣支线任务。希望你也和我一样喜欢这些照片。',
     'likes.songs.name': '歌曲',
@@ -557,26 +591,40 @@ export const ui: Record<Locale, Record<UIKey, string>> = {
     'shape.autoDjMode.off': '关闭',
     'shape.autoDjMode.sound': '当前歌曲',
     'shape.autoDjMode.all': '所有歌曲',
-    'likes.photos.name': '照片',
+    'likes.photos.name': '照片和视频',
     'likes.photos.meta': '生活',
     'likes.photos.meta2': '旅行',
     'likes.photos.body':
       '我不再在社交媒体上发照片和动态，而是改在这里分享，因为我想把自己的一切都集中在我亲手搭建的这个平台上。所以如果你想看我的 Instagram，这里就是我的照片。',
     'photos.posts': '帖子',
     'photos.likes': '赞',
-    'photos.grid': '网格',
-    'photos.feed': '动态',
     'photos.back': '网格',
     'photos.like': '赞',
     'photos.doubleTap': '双击点赞',
-    'photos.gateTitle': '照片',
-    'photos.gateBody': '使用 Google 登录以查看我的照片。',
+    'photos.gateTitle': '照片和视频',
+    'photos.tabPhotos': '照片',
+    'photos.tabVideos': '视频',
+    'photos.gateBody': '使用 Google 登录以查看我的照片和视频。',
     'photos.gateName': '你的姓名',
     'photos.gateEmail': 'your@email.com',
     'photos.gateContinue': '使用 Google 继续',
     'photos.gateError': '无法验证你的 Google 账号，请重试。',
-    'photos.lock': '退出登录',
     'photos.mute': '静音或取消静音',
     'lang.zhNotice': '旁白音频为英语原声，配中文字幕。',
+    'likes.watch.name': '我在看的',
+    'likes.watch.body':
+      '这里分享我在 YouTube 上赞过的视频和我订阅的频道。我看过非常多的视频，也订阅过非常多的频道，但这些才是真正值得记住的。',
+    'likes.tops.name': '我的榜单',
+    'likes.tops.body':
+      '这里按顺序分享我的电影榜单和游戏榜单。它们是我在 Topper 里做的，如果我一直做下去，你们会在 Topper 里看到它们。既然我已经停掉了它，就在这里照样分享给你们。',
+    'tops.gateBody': '使用 Google 登录，看看我的电影和游戏榜单。',
+    'watch.videos': '赞过的视频',
+    'watch.channels': '订阅',
+    'watch.movies': '电影',
+    'watch.games': '游戏',
+    'tops.movies': '电影榜单',
+    'tops.games': '游戏榜单',
+    'watch.gateTitle': '我在看的',
+    'watch.gateBody': '使用 Google 登录，看看我在看什么。',
   },
 };

@@ -45,8 +45,12 @@ export type PresetId = (typeof PRESETS)[number]['id'];
 export const presetOf = (gains: number[]): PresetId | null =>
   PRESETS.find(p => p.gains.every((g, i) => g === gains[i]))?.id ?? null;
 
-export const RATE_MIN = 0.75;
-export const RATE_MAX = 1.25;
+// The app's platinum range (`RATE_MIN_PLATINUM` / `_MAX_PLATINUM` in Sound
+// Shaper's `src/lib/player.ts`): the app starts at 0.75–1.25× and earning
+// the platinum widens it to 0.5–1.5×. This card has no trophies, so it shows
+// the app as it is meant to be heard in full (Juan, 2026-12-09).
+export const RATE_MIN = 0.5;
+export const RATE_MAX = 1.5;
 export const RATE_STEP = 0.05;
 export const RATE_LAST_STOP = Math.round((RATE_MAX - RATE_MIN) / RATE_STEP);
 export const stopToRate = (stop: number) =>

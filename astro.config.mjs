@@ -70,6 +70,10 @@ export default defineConfig({
   // that address. The default `{path}/index.html` would cost every one of
   // them a redirect to a slashed twin that names a different URL.
   build: { format: 'file' },
+  // Photos became Photos and Videos (2026-12-13). public/_redirects 301s
+  // the old address on Cloudflare (query kept); this covers the dev server
+  // and any page still open from before the rename.
+  redirects: { '/more-of-me/photos': '/more-of-me/photos-and-videos' },
   // Astro 7 changed the default to 'jsx', which drops the whitespace between
   // inline elements (`a <em>b</em>` → `a<em>b</em>`) and so changes copy on
   // the page. `true` is the minification the site was written against.

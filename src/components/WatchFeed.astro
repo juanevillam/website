@@ -1,0 +1,642 @@
+---
+import T from './T.astro';
+import VideoTiles from './VideoTiles.astro';
+import type { UIKey } from '../i18n/ui';
+import { sceneAttr, sceneOf } from '../lib/scene';
+import {
+  TOP_GAMES,
+  PODIUM,
+  TOP_MOVIES,
+  WATCH_CHANNELS,
+  WATCH_VIDEOS,
+  channelArt,
+  channelUrl,
+  videoThumb,
+} from '../lib/watch';
+
+/**
+ * THE WHAT I WATCH AND MY TOPS CARDS' SCREEN (MoreOfMe) — one scrolling
+ * list of GROUPS, each a contained surface with its own title (Juan,
+ * 2026-12-09: a switch, then slides, were uncomfortable): What I Watch is
+ * his liked videos, then his subscriptions; My Tops is his top movies,
+ * then his top games. Both cards draw the SAME group, so the two read as
+ * one family. Behind the same Google sign-in as Photos — ONE session
+ * (`/api/photos`), so signing in on either unlocks the other
+ * (`visitor:auth`).
+ *
+ * THE PAGE'S LIGHT FOLLOWS THE GROUP IN VIEW. Each group carries its own
+ * scene (`data-group-scene`, lib/scene), and scrolling writes the one in
+ * view onto the card's `data-scene` — the Songs card's mechanism — so
+ * Top Movies lights the page with the posters and Top Video Games with
+ * the games' art, instead of one mix of all eight.
+ *
+ * Silent on purpose: no embeds, no player, no narration. A video tile is
+ * YouTube's thumbnail with its title on it and opens the video on
+ * YouTube; a channel opens the channel; a top opens its studio's page or
+ * the US PlayStation Store.
+ */
+type Props = { mode?: 'youtube' | 'tops' };
+const { mode = 'youtube' } = Astro.props;
+const tops = mode === 'tops';
+const sceneOfAll = async (srcs: string[]) => (srcs.length ? sceneAttr(await sceneOf(srcs)) : undefined);
+type Group =
+  | { key: 'videos' | 'channels'; name: UIKey; scene?: string }
+  | { key: 'movies' | 'games'; name: UIKey; scene?: string; list: typeof TOP_MOVIES };
+const groups: Group[] = tops
+  ? [
+      { key: 'movies', name: 'tops.movies', list: TOP_MOVIES, scene: await sceneOfAll(TOP_MOVIES.map(t => t.art)) },
+      { key: 'games', name: 'tops.games', list: TOP_GAMES, scene: await sceneOfAll(TOP_GAMES.map(t => t.art)) },
+    ]
+  : [
+      ...(WATCH_VIDEOS.length
+        ? [{ key: 'videos', name: 'watch.videos', scene: await sceneOfAll(WATCH_VIDEOS.map(videoThumb)) } as const]
+        : []),
+      ...(WATCH_CHANNELS.length
+        ? [
+            {
+              key: 'channels',
+              name: 'watch.channels',
+              scene: await sceneOfAll(WATCH_CHANNELS.map(channelArt).filter((u): u is string => !!u)),
+            } as const,
+          ]
+        : []),
+    ];
+const GOOGLE_CLIENT_ID =
+  '524645244113-p2agelg1r5javeg9mje2c6cmle86mqbg.apps.googleusercontent.com';
+---
+
+<div class="watch is-locked" data-watch data-mode={mode} data-google-client-id={GOOGLE_CLIENT_ID}>
+  <div class="w-body">
+    <div class="feed-tabs" role="tablist" data-tabs inert>
+      {
+        groups.map((g, k) => (
+          <button
+            type="button"
+            role="tab"
+            class="feed-tab"
+            id={`w-tab-${mode}-${g.key}`}
+            aria-controls={`w-pane-${mode}-${g.key}`}
+            aria-selected={k === 0 ? 'true' : 'false'}
+            tabindex={k === 0 ? 0 : -1}
+            data-tab={g.key}
+          >
+            <T k={g.name} />
+          </button>
+        ))
+      }
+    </div>
+    <div class="w-panes">
+      {
+        groups.map((g, k) => (
+          <section
+            class:list={['w-pane', `w-pane-${g.key}`, k > 0 && 'is-hidden']}
+            id={`w-pane-${mode}-${g.key}`}
+            role="tabpanel"
+            aria-labelledby={`w-tab-${mode}-${g.key}`}
+            data-pane={g.key}
+            data-group-scene={g.scene}
+            inert
+          >
+            {g.key === 'videos' && (
+              <VideoTiles videos={WATCH_VIDEOS.map(v => ({ id: v.id, title: v.title, sub: v.channel }))} />
+            )}
+            {g.key === 'channels' && (
+              <ul class="w-channels">
+                {WATCH_CHANNELS.map(c => (
+                  <li>
+                    <a class="w-tile w-channel-tile" href={channelUrl(c)} target="_blank" rel="noopener noreferrer">
+                      <span class="w-art" aria-hidden="true">
+                        {c.avatar ? (
+                          <img
+                            src={channelArt(c)}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            width="480"
+                            height="480"
+                            referrerpolicy="no-referrer"
+                            draggable="false"
+                          />
+                        ) : (
+                          c.title.trim().charAt(0).toUpperCase()
+                        )}
+                      </span>
+                      <span class="w-caption">
+                        <span class="w-title">{c.title}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {'list' in g && (
+              <ol class="w-rank">
+                {g.list.map((t, i) => (
+                  <li>
+                    <a class="w-row" href={t.href} target="_blank" rel="noopener noreferrer">
+                      <span class="w-row-n" style={`color: ${PODIUM[i] ?? 'var(--ink-3)'}`}>
+                        {i + 1}
+                      </span>
+                      <span class="w-row-art" aria-hidden="true">
+                        <img
+                          src={t.art}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          width="128"
+                          height="128"
+                          referrerpolicy="no-referrer"
+                          draggable="false"
+                        />
+                      </span>
+                      <span class="w-row-name">{t.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        ))
+      }
+    </div>
+    <div class="w-gate" data-gate>
+      <div class="gate-card">
+        <div class="gate-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <rect
+              x="4.5"
+              y="10.5"
+              width="15"
+              height="10"
+              rx="2.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"></rect>
+            <path
+              d="M8 10.5V7.5a4 4 0 0 1 8 0v3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <h4 class="gate-title"><T k={tops ? 'likes.tops.name' : 'watch.gateTitle'} /></h4>
+        <p class="gate-desc"><T k={tops ? 'tops.gateBody' : 'watch.gateBody'} /></p>
+        <div class="gate-google" data-google-btn></div>
+        <p class="gate-error is-hidden" data-gate-error>
+          <T k="photos.gateError" />
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* The Photos card's language (PhotosFeed): its gate — only the grid
+     underneath is this card's own. */
+  .watch {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--ground);
+    color: var(--ink);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ---------- one scrolling list of groups ---------- */
+  .w-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  /* TABS (Juan, 2026-12-09, after a switch, slides and one long list):
+     a pill at the frame's foot (global.css `.feed-tabs`). The panes sit
+     one over the other and cross-fade on `--dur-quick`, each keeping its
+     own scroll; their media touch the frame (Juan: no inset), whose
+     rounded clip is their only corner, and scroll clear of the pill. */
+  .w-panes {
+    grid-area: 1 / 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .w-pane {
+    grid-area: 1 / 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+    padding: 0 0 var(--feed-switch-clear);
+    transition:
+      opacity var(--dur-quick) linear,
+      visibility 0s linear 0s;
+  }
+
+  .w-pane.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--dur-quick) linear,
+      visibility 0s linear var(--dur-quick);
+  }
+
+  /* A top is a list as Topper drew it, narrow (22rem at most plus
+     `--feed-pad` each side) and CENTRED IN THE ROOM ABOVE THE SWITCH
+     (Juan, 2026-12-10: centred in the whole frame it read low, the pill
+     taking the bottom of it): the pane ends at the pill's top edge, so
+     the frame's top to the first art equals the last art to the pill.
+     Words, not media, so its rows keep that inset. */
+  .w-pane-movies,
+  .w-pane-games {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(var(--float-h) + var(--feed-switch-bottom));
+  }
+
+  .w-pane .w-rank {
+    width: 100%;
+    max-width: calc(22rem + 2 * var(--feed-pad));
+    margin: auto;
+    padding: 0 var(--feed-pad);
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* His tops, as Topper drew a top, as a LIST in its group (never a
+     card inside the card, Juan): ranked rows — the rank (22px, tabular;
+     gold, silver, bronze, then muted, Topper's PODIUM_COLORS), the art
+     square and rounded at 0.15 of its side (`artworkRadius`), the name in
+     regular weight on two lines at most, separators inset to the art. */
+  .w-rank {
+    list-style: none;
+    padding: 0;
+  }
+
+  .w-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    color: var(--ink);
+    text-decoration: none;
+    transition: opacity var(--hover);
+  }
+
+  .w-row:hover {
+    opacity: 0.75;
+  }
+
+  .w-row:active {
+    opacity: 0.6;
+  }
+
+  .w-row-n {
+    flex: none;
+    width: 1.75rem;
+    text-align: center;
+    font-size: 1.375rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .w-row-art {
+    flex: none;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 0.525rem;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+
+  .w-row-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .w-row-name {
+    flex: 1;
+    min-width: 0;
+    padding-block: 0.25rem;
+    font-size: 1rem;
+    line-height: 1.375rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* The separator runs from the art's leading edge, as a native list
+     insets it past the rank. */
+  .w-rank li + li {
+    position: relative;
+  }
+
+  .w-rank li + li::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: calc(1.75rem + 0.75rem + 3.5rem + 0.75rem);
+    height: 1px;
+    background: var(--hairline);
+  }
+
+  /* ---------- the gate (PhotosFeed's) ---------- */
+  .w-gate {
+    grid-area: 1 / 1 / -1 / -1;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    background: color-mix(in srgb, var(--ground) 72%, transparent);
+    backdrop-filter: blur(24px) saturate(1.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    transition:
+      opacity var(--dur-turn) var(--ease),
+      visibility 0s linear 0s;
+  }
+
+  .watch:not(.is-locked) .w-gate {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition:
+      opacity var(--dur-turn) var(--ease),
+      visibility 0s linear var(--dur-turn);
+  }
+
+  .gate-card {
+    width: min(21.5rem, 100%);
+    padding: 1.25rem;
+    border-radius: 1.25rem;
+    border: 1px solid var(--hairline);
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    backdrop-filter: blur(18px) saturate(1.8);
+    -webkit-backdrop-filter: blur(18px) saturate(1.8);
+    box-shadow:
+      inset 0 0.75px 0 rgb(255 255 255 / 0.18),
+      0 1.5rem 3rem rgb(0 0 0 / 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.625rem;
+    transition: transform var(--dur-turn) var(--ease);
+  }
+
+  .watch:not(.is-locked) .gate-card {
+    transform: scale(0.96);
+  }
+
+  .gate-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 1px solid var(--hairline);
+    background: var(--ground);
+    display: grid;
+    place-items: center;
+  }
+
+  .gate-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .gate-desc {
+    margin: 0;
+    font-size: 0.78125rem;
+    line-height: 1.45;
+    color: var(--ink-body);
+    max-width: 34ch;
+  }
+
+  .gate-google {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 2.5rem;
+    margin-top: 0.4rem;
+    border-radius: 999px;
+    overflow: hidden;
+    color-scheme: light;
+    line-height: 0;
+  }
+
+  .gate-error {
+    margin: 0;
+    font-size: 0.75rem;
+    color: #ff453a;
+  }
+
+  .gate-error.is-hidden {
+    display: none;
+  }
+
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 48rem) {
+    /* The caption over the screen, as Photos has it on a phone. */
+    :global(.screen.is-own:has(> [data-watch]) > .screen-caption) {
+      z-index: 3;
+      padding-top: 3.25rem;
+      background: var(--scrim-ground);
+    }
+
+
+
+
+    /* The pill stands full width at the frame's head on a phone
+       (global.css): a pane starts under it and ends just over the
+       card's name (`--feed-foot-clear`); the tops stand centred
+       between the two. */
+    .w-pane,
+    .w-pane-movies,
+    .w-pane-games {
+      padding-top: var(--feed-switch-clear);
+      padding-bottom: var(--feed-foot-clear);
+    }
+
+    .w-row {
+      padding-block: 0.375rem;
+    }
+
+
+
+    .w-row-art {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 0.45rem;
+    }
+
+    .w-rank li + li::before {
+      left: calc(1.75rem + 0.75rem + 3rem + 0.75rem);
+    }
+
+
+  }
+</style>
+
+<script>
+  import type { Locale } from '../i18n/ui';
+  import { feedTabs } from '../lib/feedTabs';
+
+  type GsiId = {
+    initialize: (cfg: {
+      client_id: string;
+      callback: (res: { credential?: string }) => void;
+      auto_select?: boolean;
+      cancel_on_tap_outside?: boolean;
+    }) => void;
+    renderButton: (parent: HTMLElement, opts: Record<string, string>) => void;
+    disableAutoSelect?: () => void;
+  };
+  const gsi = () =>
+    (window as unknown as { google?: { accounts?: { id?: GsiId } } }).google?.accounts?.id;
+
+  const loadGsi = () =>
+    new Promise<GsiId>((resolve, reject) => {
+      const ready = gsi();
+      if (ready) return resolve(ready);
+      // Photos may already be loading it: wait for that one script.
+      let s = document.querySelector<HTMLScriptElement>(
+        'script[src="https://accounts.google.com/gsi/client"]',
+      );
+      if (!s) {
+        s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true;
+        s.defer = true;
+        document.head.appendChild(s);
+      }
+      s.addEventListener('load', () => {
+        const id = gsi();
+        if (id) resolve(id);
+        else reject(new Error('gsi_unavailable'));
+      });
+      s.addEventListener('error', () => reject(new Error('gsi_load_failed')));
+    });
+
+  const currentLang = (): Locale => {
+    const l = document.documentElement.dataset.lang;
+    return l === 'es' || l === 'zh' ? l : 'en';
+  };
+
+  /** Tell every gated card (Photos too) the visitor's state changed. */
+  const announce = (authenticated: boolean) =>
+    document.dispatchEvent(new CustomEvent('visitor:auth', { detail: { authenticated } }));
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-watch]')) {
+    const clientId = root.dataset.googleClientId ?? '';
+    const tabs = feedTabs(root);
+    const gateEl = root.querySelector<HTMLElement>('[data-gate]')!;
+    const buttonHost = root.querySelector<HTMLElement>('[data-google-btn]')!;
+    const gateError = root.querySelector<HTMLElement>('[data-gate-error]')!;
+    let authenticated = false;
+
+    // The tabs and the page's light: lib/feedTabs.
+    const sync = () => {
+      root.classList.toggle('is-locked', !authenticated);
+      gateEl.toggleAttribute('inert', authenticated);
+      tabs?.setOpen(authenticated);
+    };
+
+    const renderButton = () => {
+      const id = gsi();
+      if (!id || authenticated) return;
+      buttonHost.innerHTML = '';
+      const lang = currentLang();
+      id.renderButton(buttonHost, {
+        type: 'standard',
+        theme: 'filled_black',
+        size: 'large',
+        shape: 'pill',
+        text: 'continue_with',
+        locale: lang === 'zh' ? 'zh_CN' : lang,
+      });
+    };
+
+    const mount = async () => {
+      if (!clientId) return;
+      try {
+        const id = await loadGsi();
+        // One page, one Google client: whichever card initialises last
+        // owns the callback, so it does the whole job and then tells
+        // every card (`visitor:auth`).
+        id.initialize({
+          client_id: clientId,
+          auto_select: false,
+          cancel_on_tap_outside: true,
+          callback: async res => {
+            if (!res.credential) return gateError.classList.remove('is-hidden');
+            gateError.classList.add('is-hidden');
+            try {
+              const r = await fetch('/api/photos', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'google', credential: res.credential }),
+              });
+              const data = (await r.json()) as { authenticated?: boolean };
+              if (r.ok && data.authenticated) announce(true);
+              else gateError.classList.remove('is-hidden');
+            } catch {
+              gateError.classList.remove('is-hidden');
+            }
+          },
+        });
+        renderButton();
+      } catch {
+        gateError.classList.remove('is-hidden');
+      }
+    };
+
+    document.addEventListener('visitor:auth', e => {
+      authenticated = Boolean((e as CustomEvent<{ authenticated: boolean }>).detail.authenticated);
+      sync();
+      if (!authenticated) mount();
+    });
+
+    new MutationObserver(renderButton).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-lang'],
+    });
+
+    sync();
+    fetch('/api/photos', { credentials: 'same-origin' })
+      .then(r => r.json())
+      .then((data: { authenticated?: boolean }) => {
+        authenticated = Boolean(data.authenticated);
+        sync();
+        if (!authenticated) mount();
+      })
+      .catch(() => mount());
+  }
+</script>

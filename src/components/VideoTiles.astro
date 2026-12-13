@@ -1,0 +1,68 @@
+---
+import { videoThumb, videoUrl } from '../lib/watch';
+
+/**
+ * A GRID OF YOUTUBE VIDEO TILES — What I Watch's liked videos (WatchFeed)
+ * and the Photos card's travel videos (PhotosFeed): each the video's own
+ * 16:9 picture with its title and, when given, one line under it (the
+ * channel; the travel videos have none — their titles already name the
+ * place and part, Juan 2026-12-13), opening the video on YouTube in a new tab. Styles: global.css
+ * "FEED TILES". Nothing embeds and no YouTube script loads.
+ *
+ * A VERTICAL video (a phone clip) shows only its frame, the middle of
+ * YouTube's 4:3 preview. A grid of MOSTLY vertical videos takes 3:4
+ * tiles (`.is-vertical`, Instagram's profile grid, which crops a Reel
+ * to 3:4; 9:16 read too tall, Juan 2026-12-13), each filled from its
+ * picture's middle — a wide one too (one landscape shot of Prague's 25, Juan's
+ * travel clips); a mostly wide grid keeps 16:9 tiles, a vertical one
+ * among them filled from its frame's middle.
+ */
+type Props = {
+  videos: { id: string; title: string; sub?: string; vertical?: boolean }[];
+  /** A new order on every visit (Juan's travel videos, as Cosmos once
+   *  dealt its pictures): the tiles are dealt again as the page loads,
+   *  before the tab that holds them can be seen. */
+  shuffle?: boolean;
+};
+const { videos, shuffle = false } = Astro.props;
+const mostlyVertical = videos.filter(v => v.vertical).length > videos.length / 2;
+---
+
+<ul class:list={['w-videos', mostlyVertical && 'is-vertical']} data-shuffle={shuffle ? '' : undefined}>
+  {
+    videos.map(v => (
+      <li>
+        <a class:list={['w-tile w-video', v.vertical && 'is-vertical']} href={videoUrl(v)} target="_blank" rel="noopener noreferrer">
+          <span class="w-shot">
+            <img
+              src={videoThumb(v)}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              width="480"
+              height="360"
+              referrerpolicy="no-referrer"
+              draggable="false"
+            />
+          </span>
+          <span class="w-caption">
+            <span class="w-title">{v.title}</span>
+            {v.sub && <span class="w-channel">{v.sub}</span>}
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<script>
+  // Deal shuffled grids again (Fisher–Yates) on every visit.
+  for (const list of document.querySelectorAll<HTMLElement>('.w-videos[data-shuffle]')) {
+    const items = [...list.children];
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    list.append(...items);
+  }
+</script>

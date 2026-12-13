@@ -53,9 +53,11 @@ export type DeckItem = {
   /** Where the picture itself goes when clicked: the site it shows. A
    *  mouse shortcut only — the same place is a link in the words. */
   visit?: string;
-  /** The picture whose colours light the page (lib/scene), for a screen
-   *  of its own — a capture or photos light it by themselves. */
-  scene?: string;
+  /** The picture(s) whose colours light the page (lib/scene), for a
+   *  screen of its own — a capture or photos light it by themselves. A
+   *  feed's grid is lit by EVERY picture in it, never its first alone
+   *  (Juan, 2026-12-09). A URL is fetched at build time. */
+  scene?: string | string[];
 };
 
 /** An event's photo, or its silent video (`.mp4`, with its poster frame

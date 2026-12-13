@@ -3,6 +3,10 @@
  * anchors, and the hero's ride-out. Every part is driven by what the page
  * marks up — `data-narr-block`, `data-narr-panel`.
  */
+import {
+  setNarratorHidden,
+  setNarratorVoiceless,
+} from '../lib/narratorPresence';
 import { type ReadMark, readTokens } from '../lib/readAlong';
 import { dur } from '../lib/motion';
 import { playingSound } from '../lib/listening';
@@ -720,6 +724,24 @@ const startOf = (block: Narr) => {
   )
     return named;
   return firstVoiced(block);
+};
+
+// THE NARRATOR'S VARIANT FOLLOWS WHOEVER OWNS IT (Juan, 2026-12-09). A
+// block with no recording — a deck's card in front with none (What I
+// Watch, My Tops), or a block with no clip at all — turns the circle
+// to "No audio"; the footer, the hero or a recorded card turns it back.
+// Decided here, from `showing`, each render: set only when the deck
+// turned, it stayed "No audio" all the way down to the footer.
+const voicelessOf = (block: Narr) => {
+  const named = Number(block.el.dataset.narrStart);
+  if (Number.isInteger(named) && block.paras[named])
+    return !clipOf(block.paras[named]);
+  return firstVoiced(block) < 0;
+};
+const syncVoiceless = () => {
+  // Between blocks (nothing holds the screen's middle) it keeps what it
+  // was, so the inside never flickers on the way from one to the next.
+  if (showing) setNarratorVoiceless(narrator, voicelessOf(showing));
 };
 
 const paint = () => {
@@ -1476,10 +1498,7 @@ const placeNarrator = () => {
         lastParkY = pyStr;
         narrator.style.setProperty('--park-y', pyStr);
       }
-      const own = Math.min(
-        1,
-        (innerHeight / 2 - foot.top) / (innerHeight / 4),
-      );
+      const own = Math.min(1, (innerHeight / 2 - foot.top) / (innerHeight / 4));
       setNarrStyle(own < 0.999 ? own.toFixed(3) : '', own < 0.6 ? 'none' : '');
       placeVideo(px, py, narrator.offsetWidth, narrator.offsetHeight, 0);
       return;
@@ -1529,7 +1548,7 @@ const placeNarrator = () => {
   const ny = sum > 0.0001 ? y / sum : 0;
   const centerShare = sum > 0.0001 ? centerSum / sum : 0;
   if (sum > 0.0001) {
-    const tx = `translate(${nx.toFixed(1)}px, ${ny.toFixed(1)}px)`;
+    const tx = `translate(${nx.toFixed(1)}px, ${ny.toFixed(1)}px) scale(var(--nar-in, 1))`;
     if (tx !== lastNarrTx) {
       lastNarrTx = tx;
       narrator.style.transform = tx;
@@ -1812,10 +1831,17 @@ const follow = (block: Narr | undefined) => {
 // switches to it; a paused one will start there.
 document.addEventListener('narr:select', e => {
   markPlacementDirty();
+  syncVoiceless();
   const p = (e as CustomEvent<HTMLElement>).detail;
   if (!session) return;
   const i = session.block.paras.indexOf(p);
   if (i < 0 || i === session.para) return;
+  // A card with no recording (What I Watch): the voice ends there rather
+  // than carry on, or fall back to the panel's first take.
+  if (!clipOf(p)) {
+    stop();
+    return;
+  }
   // Turned to the card already being told (the deck following the voice,
   // as a song's link makes it): the voice stays where it is.
   const card = p.closest('.deck-card');
@@ -1873,7 +1899,59 @@ narrator?.addEventListener('pointerenter', warmInitial, { passive: true });
 
 // One control. Pressed on the block being told, it pauses or resumes;
 // anywhere else, it starts telling what the page is showing.
+// The play-off circle (a card with no recording) plays nothing: hovered
+// on a desk or tapped on a phone, a tooltip beside it says why (Juan,
+// 2026-12-09) — to its right, or above it where the right has no room
+// (a phone's circle docks at the right edge).
+const voiceless = () => narrator?.classList.contains('is-voiceless') ?? false;
+const narTip = document.querySelector<HTMLElement>('[data-nar-tip]');
+// Straight under <body>, so no section's stacking or transform holds it.
+if (narTip) document.body.append(narTip);
+let narTipTimer = 0;
+const hideNarTip = () => {
+  if (!narTip || narTip.hidden) return;
+  clearTimeout(narTipTimer);
+  narTip.classList.remove('is-open');
+  narTipTimer = window.setTimeout(() => (narTip.hidden = true), dur('quick'));
+};
+const showNarTip = (autoHide: boolean) => {
+  if (!narTip || !narrator) return;
+  clearTimeout(narTipTimer);
+  narTip.hidden = false;
+  const r = narrator.getBoundingClientRect();
+  const gap = 10;
+  const w = narTip.offsetWidth;
+  const s = narTip.style;
+  s.left = s.right = s.top = s.bottom = s.translate = '';
+  if (r.right + gap + w <= innerWidth - 12) {
+    s.left = `${r.right + gap}px`;
+    s.top = `${r.top + r.height / 2}px`;
+    s.translate = '0 -50%';
+    s.transformOrigin = 'left center';
+  } else {
+    s.right = `${Math.max(12, innerWidth - r.right)}px`;
+    s.bottom = `${innerHeight - r.top + gap}px`;
+    s.transformOrigin = 'right bottom';
+  }
+  requestAnimationFrame(() => narTip.classList.add('is-open'));
+  if (autoHide) narTipTimer = window.setTimeout(hideNarTip, 2200);
+};
+narrator?.addEventListener('pointerenter', e => {
+  if (voiceless() && e.pointerType === 'mouse') showNarTip(false);
+});
+narrator?.addEventListener('pointerleave', e => {
+  if (e.pointerType === 'mouse') hideNarTip();
+});
+narrator?.addEventListener('focus', () => {
+  if (voiceless()) showNarTip(false);
+});
+narrator?.addEventListener('blur', hideNarTip);
+addEventListener('scroll', hideNarTip, { passive: true, capture: true });
 narrator?.addEventListener('click', () => {
+  if (voiceless()) {
+    showNarTip(true);
+    return;
+  }
   if (!running) videoCollapsed = false;
   if (session && session.block === showing) {
     if (running) pause();
@@ -2129,6 +2207,7 @@ const render = () => {
         follow(showing);
       }
     }
+    syncVoiceless();
     placeNarrator();
     wakeNarrator();
     return;
@@ -2192,6 +2271,7 @@ const render = () => {
     }
   }
 
+  syncVoiceless();
   placeNarrator();
   wakeNarrator();
 };
@@ -2233,21 +2313,48 @@ render();
 document.addEventListener('focus:close', stop);
 document.addEventListener('focus:closed', () => render());
 
-// Reveal the narrator only AFTER `[data-cap]`, fonts and first placement
-// have settled so it appears cleanly in place without jumping over text;
-// enable stepped transitions one frame later.
+// Reveal the narrator only once the page has LOADED and its place has
+// HELD STILL (Juan, 2026-12-09). Fonts alone were not enough: pictures and
+// `[data-cap]` were still settling, so the circle showed over the text
+// and slid up to 120px into place (measured on a 4× throttled CPU). It is
+// placed every frame while hidden, and shown after STILL_FRAMES frames in
+// the same spot — or after REVEAL_CAP ms, so a page that never settles
+// still gets its narrator.
+const STILL_FRAMES = 6;
+const REVEAL_CAP = 2500;
 const revealNarrator = () => {
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      render();
-      narrator?.classList.remove('is-booting');
-      if (stepped) {
-        requestAnimationFrame(() =>
-          document.documentElement.classList.add('is-stepped'),
-        );
-      }
-    }),
-  );
+  const started = performance.now();
+  let last = '';
+  let still = 0;
+  const spot = () => {
+    if (!narrator) return '';
+    const r = narrator.getBoundingClientRect();
+    return `${narrator.style.transform}|${Math.round(r.left)}|${Math.round(r.top)}`;
+  };
+  const tick = () => {
+    render();
+    const now = spot();
+    still = now === last ? still + 1 : 0;
+    last = now;
+    if (still < STILL_FRAMES && performance.now() - started < REVEAL_CAP) {
+      requestAnimationFrame(tick);
+      return;
+    }
+    setNarratorHidden(narrator, 'is-booting', false);
+    if (stepped) {
+      requestAnimationFrame(() =>
+        document.documentElement.classList.add('is-stepped'),
+      );
+    }
+  };
+  requestAnimationFrame(tick);
 };
-if (document.fonts?.ready) document.fonts.ready.then(revealNarrator);
-else revealNarrator();
+const loaded =
+  document.readyState === 'complete'
+    ? Promise.resolve()
+    : new Promise<void>(r =>
+        addEventListener('load', () => r(), { once: true }),
+      );
+Promise.all([document.fonts?.ready ?? Promise.resolve(), loaded]).then(
+  revealNarrator,
+);

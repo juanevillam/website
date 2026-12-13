@@ -2,6 +2,13 @@ import type { DeckItem } from './deck-items';
 import { PHOTO_POSTS, posterOf } from './photos';
 import { photosShown, songsShown } from './release';
 import ENCODED from '../data/songs.json';
+import {
+  channelArt,
+  TOP_MOVIES,
+  videoThumb,
+  WATCH_CHANNELS,
+  WATCH_VIDEOS,
+} from './watch';
 
 /**
  * MORE OF ME — what Juan loves outside of work, so a visitor knows him
@@ -65,6 +72,17 @@ export const cosmosSrc = (p: SpacePhoto) => `/media/likes/cosmos/${p.id}.webp`;
 
 export const COSMOS = SPACE;
 
+/** Cosmos as a feed (PhotosFeed, the `cosmos` slot): a post per picture,
+ *  its square `-grid` cover on the grid, its 1000px thumbnail opened. */
+export const cosmosPosts = () =>
+  COSMOS.map(p => ({
+    id: p.id,
+    media: [cosmosSrc(p).replace(/\.webp$/, '-thumb.webp')],
+    cover: cosmosSrc(p).replace(/\.webp$/, '-grid.webp'),
+    title: p.name,
+    caption: { en: p.name, es: p.name, zh: p.name },
+  }));
+
 const thumbOf = (src: string) => src.replace(/\.webp$/, '-thumb.webp');
 
 /**
@@ -118,10 +136,8 @@ export const LIKES: DeckItem[] = [
       },
     },
     clip: 'likes.cosmos.body',
-    image: COSMOS.map(p => thumbOf(cosmosSrc(p))),
-    captions: COSMOS.map(p => p.name),
-    wide: true,
-    shuffle: false,
+    image: { slot: 'cosmos' },
+    scene: COSMOS.map(c => thumbOf(cosmosSrc(c))),
     links: [],
   },
   // A screen of its own: the player (SongsPlayer, the `songs` slot in
@@ -148,15 +164,52 @@ export const LIKES: DeckItem[] = [
     ? [
         {
           id: 'photos',
-          slug: 'photos',
+          slug: 'photos-and-videos',
           name: { k: 'likes.photos.name' },
           meta: [[{ k: 'likes.photos.meta' }], [{ k: 'likes.photos.meta2' }]],
           body: 'likes.photos.body',
           clip: 'likes.photos.body',
           image: { slot: 'photos' },
-          scene: PHOTO_POSTS[0] ? posterOf(PHOTO_POSTS[0].media[0]) : undefined,
+          scene: PHOTO_POSTS.flatMap(p => p.media.map(posterOf)),
           links: [],
         } satisfies DeckItem,
       ]
     : []),
+  // A screen of its own (WatchFeed, the `watch` slot in MoreOfMe): Juan's
+  // YouTube likes and subscriptions. No take is recorded for it on
+  // purpose — it has no voice and no video.
+  ...(WATCH_VIDEOS.length || WATCH_CHANNELS.length
+    ? [
+        {
+          id: 'watch',
+          slug: 'what-i-watch',
+          name: { k: 'likes.watch.name' },
+          meta: [['YouTube']],
+          body: 'likes.watch.body',
+          clip: 'likes.watch.body',
+          image: { slot: 'watch' },
+          // The first group's light (WatchFeed moves it as the list scrolls).
+          scene: WATCH_VIDEOS.length
+            ? WATCH_VIDEOS.map(videoThumb)
+            : WATCH_CHANNELS.map(channelArt).filter((u): u is string => !!u),
+          links: [],
+        } satisfies DeckItem,
+      ]
+    : []),
+  // His tops (WatchFeed `mode="tops"`, the `tops` slot): his top movies
+  // and video games, ORDERED, so a card of their own apart from YouTube's
+  // unordered likes (Juan, 2026-12-09).
+  {
+    id: 'tops',
+    slug: 'my-tops',
+    name: { k: 'likes.tops.name' },
+    meta: [[{ k: 'watch.movies' }], [{ k: 'watch.games' }]],
+    body: 'likes.tops.body',
+    clip: 'likes.tops.body',
+    image: { slot: 'tops' },
+    // Top Movies' light first; WatchFeed turns it to the games' as the
+    // list reaches them.
+    scene: TOP_MOVIES.map(t => t.art),
+    links: [],
+  } satisfies DeckItem,
 ];

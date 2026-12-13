@@ -681,16 +681,7 @@ const groups = [
     flex-direction: column;
     gap: 0.5rem;
     padding: 6rem 1.25rem 1rem;
-    background: linear-gradient(
-      to bottom,
-      rgb(0 0 0 / 0) 0%,
-      rgb(0 0 0 / 0.08) 15%,
-      rgb(0 0 0 / 0.24) 30%,
-      rgb(0 0 0 / 0.44) 45%,
-      rgb(0 0 0 / 0.62) 60%,
-      rgb(0 0 0 / 0.74) 75%,
-      rgb(0 0 0 / 0.82) 100%
-    );
+    background: var(--scrim);
   }
 
   /* The scrim lets clicks through to the transport; its words and scrubber
@@ -2052,16 +2043,6 @@ const groups = [
 
   .songs[data-narrow] .console {
     padding: 7.5rem 1rem 5.5rem;
-    background: linear-gradient(
-      to bottom,
-      rgb(0 0 0 / 0) 0%,
-      rgb(0 0 0 / 0.1) 12%,
-      rgb(0 0 0 / 0.3) 26%,
-      rgb(0 0 0 / 0.52) 42%,
-      rgb(0 0 0 / 0.68) 58%,
-      rgb(0 0 0 / 0.78) 75%,
-      rgb(0 0 0 / 0.84) 100%
-    );
   }
 
   /* The transport centres over the cover above the words and the bar; its
@@ -2651,7 +2632,7 @@ const groups = [
       top: 0;
       bottom: auto;
       padding: 0.75rem 0.875rem 2.5rem;
-      background: linear-gradient(to top, rgb(0 0 0 / 0), rgb(0 0 0 / 0.35) 45%, rgb(0 0 0 / 0.6));
+      background: var(--scrim-top);
     }
   }
 </style>

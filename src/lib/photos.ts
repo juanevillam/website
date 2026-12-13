@@ -2,7 +2,7 @@ import type { Locale } from '../i18n/ui';
 import { applyOrder, savedPhotoOrder, savedPhotoRemoved } from './mediaOrder';
 
 /**
- * PHOTOS (More of Me → /more-of-me/photos) — Juan's personal photo feed,
+ * PHOTOS (More of Me → /more-of-me/photos-and-videos) — Juan's personal photo feed,
  * hosted directly on juanevillam.com so he never has to post to Instagram
  * again.
  *

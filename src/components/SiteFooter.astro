@@ -12,20 +12,41 @@ import ShipEgg from './ShipEgg.astro';
  * The page's foot — Hero-level minimalism at rest: wordmark + goodbye
  * narration at the top, open space for the sound waves, and only the copyright
  * + a single Links trigger at the bottom. Clicking Links opens a centered
- * Liquid Glass modal holding Legal, More of Me, Sound Shaper, and Social.
+ * Liquid Glass modal holding More of Me, Sound Shaper, Legal, and Social.
  */
+// Each app's column is its own pages only (Juan, 2026-12-09: the App
+// Store, web app and Try It Here links, then a second "Help and Legal"
+// heading, were tried that day and removed — the column read as links
+// thrown in). Privacy first, then Terms — the Legal column's order (and
+// Apple's), so the two lists agree — then the help a person using the
+// app comes for: Support, then Delete Account.
 const PAGES: { key: UIKey; page: string }[] = [
-  { key: 'legal.terms', page: 'terms-and-conditions' },
   { key: 'legal.privacy', page: 'privacy-policy' },
+  { key: 'legal.terms', page: 'terms-and-conditions' },
   { key: 'legal.support', page: 'support' },
   { key: 'legal.delete', page: 'delete-account' },
 ];
 
+// SIX LINKS A COLUMN AT MOST (Juan, 2026-12-09). The build stops here
+// rather than ship a seventh; a column that needs more is two subjects.
+const MAX_LINKS = 6;
+for (const [name, n] of [
+  ['More of Me', LIKES.length],
+  ['an app', PAGES.length],
+  ['Legal', 2],
+] as const)
+  if (n > MAX_LINKS)
+    throw new Error(`Links modal: ${name} has ${n} links; ${MAX_LINKS} at most.`);
+
 type Props = {
   panel?: boolean;
+  /** Space Explorer's destroyer behind the foot (ShipEgg). The landing's
+   *  only: the scenes belong to the page that tells Juan's work (Juan,
+   *  2026-12-09), not to More of Me or the quieter pages. */
+  eggs?: boolean;
 };
 
-const { panel = false } = Astro.props;
+const { panel = false, eggs = false } = Astro.props;
 
 const clip = panel ? clipFor('footer') : null;
 
@@ -165,6 +186,7 @@ const SOCIAL = [
       </nav>
 
       <div class="footer-modal-social">
+        <p class="label legal-name modal-legal">© 2026 Juan Villa</p>
         <ul class="social-icons" aria-label="Profiles">
           {SOCIAL.map(({ id, name, href }) => (
             <li>
@@ -216,7 +238,7 @@ const SOCIAL = [
     </div>
   </dialog>
 
-  {panel && <ShipEgg place="foot" />}
+  {panel && eggs && <ShipEgg place="foot" />}
 </footer>
 
 <script>
@@ -529,10 +551,17 @@ const SOCIAL = [
     text-decoration-color: var(--ink-3);
   }
 
+  /* Its last row: the copyright on the left, the profiles on the right,
+     on a desk and a phone (Juan, 2026-12-09). */
+  .modal-legal {
+    white-space: nowrap;
+  }
+
   .footer-modal-social {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--hairline);
   }
@@ -608,6 +637,16 @@ const SOCIAL = [
     .footer-modal-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1.25rem 1.5rem;
+    }
+
+
+    /* One line for the copyright beside the four profiles. */
+    .footer-modal-social {
+      gap: 0.75rem;
+    }
+
+    .footer-modal-social .social-icons {
+      gap: 0.5rem;
     }
   }
 </style>

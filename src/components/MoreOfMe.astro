@@ -4,9 +4,11 @@ import PanelDeck from './PanelDeck.astro';
 import PhotoViewer from './PhotoViewer.astro';
 import SongsPlayer from './SongsPlayer.astro';
 import PhotosFeed from './PhotosFeed.astro';
+import WatchFeed from './WatchFeed.astro';
+import { TRAVEL_VIDEOS } from '../lib/watch';
 import NarrationPlayer from './NarrationPlayer.astro';
 import SiteFooter from './SiteFooter.astro';
-import { LIKES } from '../lib/likes';
+import { LIKES, cosmosPosts } from '../lib/likes';
 import { pictureOf, summary } from '../lib/links';
 import { ui } from '../i18n/ui';
 import type { DeckItem } from '../lib/deck-items';
@@ -36,8 +38,16 @@ const name = (c: DeckItem) => (typeof c.name === 'string' ? c.name : ui.en[c.nam
   path={card ? `/more-of-me/${card.slug}` : '/more-of-me'}
 >
   <PanelDeck id="likes" title="likes.title" items={LIKES} share="likes" start={card?.id}>
+    <PhotosFeed
+      slot="cosmos"
+      posts={cosmosPosts()}
+      gate={{ title: 'likes.cosmos.name', body: 'likes.cosmos.gateBody' }}
+      param="image"
+    />
     {LIKES.some(c => c.id === 'songs') && <SongsPlayer slot="songs" />}
-    {LIKES.some(c => c.id === 'photos') && <PhotosFeed slot="photos" />}
+    {LIKES.some(c => c.id === 'photos') && <PhotosFeed slot="photos" param="photo" videos={TRAVEL_VIDEOS} />}
+    {LIKES.some(c => c.id === 'watch') && <WatchFeed slot="watch" />}
+    <WatchFeed slot="tops" mode="tops" />
   </PanelDeck>
   <SiteFooter panel />
   <NarrationPlayer />

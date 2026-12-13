@@ -73,11 +73,9 @@ const ALL_EVENTS: DeckItem[] = [
     slug: 'platanus-hack-caracas',
     date: '2026-10',
     name: 'Platanus Hack',
-    meta: [
-      [{ k: 'events.hackathon' }],
-      ['Caracas'],
-      [{ k: 'events.platanus.when' }],
-    ],
+    // What it is is in its name, so the line says where and when
+    // (Juan, 2026-12-09: a subtitle is a description and a date at most).
+    meta: [['Caracas'], [{ k: 'events.platanus.when' }]],
     body: { k: 'events.platanus.body', links: LINKS },
     clip: 'events.platanus.body',
     image: PLATANUS_MEDIA,
@@ -88,11 +86,9 @@ const ALL_EVENTS: DeckItem[] = [
     slug: 'alegria-hackathon',
     date: '2025-10',
     name: 'AlegrIA Hackathon',
-    meta: [
-      [{ k: 'events.hackathon' }],
-      ['Caracas'],
-      [{ k: 'events.alegria.when' }],
-    ],
+    // What it is is in its name, so the line says where and when
+    // (Juan, 2026-12-09: a subtitle is a description and a date at most).
+    meta: [['Caracas'], [{ k: 'events.alegria.when' }]],
     body: { k: 'events.alegria.body', links: LINKS },
     clip: 'events.alegria.body',
     image: [

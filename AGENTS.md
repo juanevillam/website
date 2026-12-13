@@ -42,6 +42,13 @@ with Cloudflare's nameservers. Sound Shaper's legal pages
   behind the ship. The hero and the foot link to the game's card. They
   play behind the page's words, on canvases that reach the screen's
   edges, so a ship leaving is never cut off.
+  **The landing's only** (Juan, 2026-12-09): More of Me's footer and the
+  quieter pages carry none (`SiteFooter eggs`, set by `Landing` alone).
+  **The wait counts from when scrolling STOPS**: each scene starts 1.2–4 s
+  after its panel holds 60% of the screen, every scroll restarts that wait,
+  and the panel must still hold the screen when it ends — so a panel passed
+  on the way somewhere (down to the foot and straight back up) never plays
+  and never spends its once-a-day turn (`nowAndThen` in `lib/eggs`).
   Tridi's robot (`lib/robot`, Tridi's own data) only on the Platanus
   card's photo frame, where the tracking points become the G1 (a link to
   Tridi). Each plays ONCE a visit (Juan, 2026-10-29); a reload brings it
@@ -65,14 +72,14 @@ with Cloudflare's nameservers. Sound Shaper's legal pages
 
 ## Versions
 
-**Tags and GitHub Releases mark real product milestones — NEVER every push** (Juan, 2026-11-13). `package.json`'s `version` is the site's; it went `1.0.0` at the public launch (`v1.0.0`, 2026-10-17) and follows the same disciplined cadence as Sound Shaper (`v1.0.0` → `v1.0.1` → `v1.1.0` → `v1.1.1` → `v1.1.2` → `v1.1.3`).
+**Tags and GitHub Releases mark real product milestones — NEVER every push** (Juan, 2026-11-13). `package.json`'s `version` is the site's; it went `1.0.0` at the public launch (`v1.0.0`, 2026-10-17) and follows the same disciplined cadence as Sound Shaper (`v1.0.0` → `v1.0.1` → `v1.1.0` → `v1.1.1` → `v1.1.2` → `v1.1.3` → `v1.2.0`, 2026-12-13: More of Me's What I Watch, My Tops and Photos and Videos). The 60 local commits behind `v1.2.0` were squashed into one before its push, so Past Projects, the CV and `/playlist` never reached the public history (Juan).
 
 - **Day-to-day pushes take NO version bump and NO tag.** Push normal fixes, copy tweaks, layout adjustments, and small features directly to `main`; Cloudflare Pages deploys them continuously.
 - **Cut a release only at a true milestone or when Juan explicitly asks.**
   - **Minor (`1.2.0`)**: a major new section or product surface on the site (e.g., launching More of Me with the Songs player and 3D easter eggs).
   - **Patch (`1.1.3`)**: a consolidated milestone bundling substantial improvements (e.g., full 9:16 companion video narration + DJ Juan modes) — never a single small fix or link change.
 - **When cutting a release:** bump `version` in a `chore(release): vX.Y.Z` commit, tag THAT commit (`git tag -m "vX.Y.Z" vX.Y.Z`), push `main` and the tag together, and create a GitHub Release with concise user-facing notes (`/release-notes`).
-- **Format — identical to Sound Shaper (Juan, 2026-11-13):** tag name `vX.Y.Z` (always the `v`); tag message just `vX.Y.Z`, nothing more — the story lives in the Release; Release title exactly `vX.Y.Z` (`gh release create vX.Y.Z --title vX.Y.Z`); body is `•` bullets in visitor language. The site has one channel, so its body carries no channel line.
+- **Format — identical to Sound Shaper (Juan, 2026-11-13):** tag name `vX.Y.Z` (always the `v`); tag message just `vX.Y.Z`, nothing more — the story lives in the Release; Release title exactly `vX.Y.Z` (`gh release create vX.Y.Z --title vX.Y.Z`); body's first line is the channel, `Web`, then a blank line and `•` bullets in visitor language — the same body as every portfolio Release (Juan, 2026-12-09; it carried no channel line until then, and the six earlier Releases were given one). The tag and the Release are made the day the release is pushed, never later.
 
 ## What the site is
 
@@ -83,8 +90,180 @@ with Cloudflare's nameservers. Sound Shaper's legal pages
   ship on the landing (Crol, Maktub Art Fund, Salvalo, El Panal, OK 101.5 FM,
   and ILC Talks were removed on 2026-11-22; Book Highlighter is removed from
   landing and footer while still in internal development). `/more-of-me` ships
-  Cosmos, Songs, and Photos. The phone layout is its own composition below
+  Cosmos, Songs, Photos and Videos, What I Watch and My Tops. The phone layout is its own composition below
   48rem.
+- **More of Me's feeds are ONE component** (Juan, 2026-12-09): Photos and
+  Cosmos (a post per picture, square `-grid` covers) are both
+  `PhotosFeed` — the same grid. **The grid is the
+  only view** (Juan, 2026-12-09: the cards changed layout from one to the
+  next, and each feed had a second, single-post layout inside it): a tile
+  opens the full-screen viewer (`PhotoViewer`), which is where a post is
+  read — its name and count. The viewer's arrows go on through every
+  post's pictures as one run. **No feed has a header
+  bar** (Juan, 2026-12-09): no handle, no profile picture, no sign-out —
+  a visitor signs in once and stays signed in. Every More of Me card sits behind the same Google sign-in
+  (What I Watch too; one sign-in unlocks all, `visitor:auth`) except the
+  Songs player, which is meant to be used from here. `gate` gives each
+  feed its own title and line.
+  Tiles carry no "several pictures" mark (nearly every post has several);
+  a post that is ONE video keeps its play glyph.
+  Photos and Cosmos are three. Every tile caption — these and What I
+  Watch's — is one line per row (name, then channel or year), ending in
+  an ellipsis, on a desk and a phone.
+- **Photos and Videos** (Juan, 2026-12-13) is the Photos card's name
+  ("Fotos y videos", "照片和视频") and address
+  (`/more-of-me/photos-and-videos`; `/more-of-me/photos`, `/photos`,
+  `/fotos` and `/videos` 301 there). Its words stay his recorded take:
+  English already says "photos and stories", so only the Spanish ends
+  "mis fotos (y videos)." (the read-along lights the added words at the
+  take's end).
+- **Photos has a Videos tab** (Juan, 2026-12-13): his travel videos,
+  unlisted on YouTube, drawn as What I Watch's video tiles
+  (`VideoTiles.astro`, global.css "FEED TILES") with the title alone
+  ("Berlin - part 1" already names the place; a place line under it
+  repeated it, Juan 2026-12-13), each opening on YouTube; the card takes the same pill and tab
+  logic as What I Watch (`lib/feedTabs.ts`), and the page's light
+  follows the tab. Juan sends the links place by place, A to Z, in
+  parts; each batch goes in with `npm run travel-videos -- "Place"
+  <link> …` (titles from YouTube's oEmbed, duplicates skipped, places
+  kept A to Z with accents ignored) into `src/data/travel-videos.json`.
+  With no videos the card is the grid alone, with no tabs. A playlist
+  link brings in its whole list, in order. **His clips are VERTICAL**
+  (the script marks `vertical`, read from the watch page's streams):
+  YouTube's preview holds the 9:16 frame in the middle of a 4:3 picture
+  with darkened copies either side, so a grid of MOSTLY vertical videos
+  takes 3:4 tiles cut from the frame's middle (Instagram's crop of a
+  Reel; 9:16 read too tall, Juan 2026-12-13), 4 across on a desk
+  (164 × 219) and 3 on a phone (110 × 146); a wide clip among them
+  (Prague part 3) fills its tile from its picture's middle (both
+  measured centred to 0.01px). **A new random order every visit**
+  (Juan: in order read boring; `VideoTiles shuffle`, dealt before the
+  tab can be seen). These are a SELECTION Juan chose to share, not all
+  his videos or photos. On 2026-12-13: Berlin 32, Prague 25, Zaragoza 7
+  (64); Cádiz and El Guaical were added and taken out the same day.
+- **Every feed post has its own address** (Juan, 2026-12-09):
+  `PhotosFeed`'s `param` — Cosmos
+  `?image=pillars-of-creation`, Photos `?photo=andalusia`. Opening a post
+  in the viewer (or turning to another post's picture) writes it with
+  `replaceState` (`viewer:turn`); closing the viewer removes it. A shared
+  address opens that post in the viewer once the visitor is signed in,
+  whichever card's button they signed in with.
+- **No "I hope you like it" in written copy** (Juan, 2026-12-09): he
+  shares things, he does not hope for anything. A card with no recording
+  never says it; Songs and Cosmos keep it only because their text is
+  his recorded take, word for word.
+- **A card's subtitle is two items at most** (Juan, 2026-12-09): what it
+  is (or a second description), then an optional date — "Caracas · Oct
+  2026", "James Webb · Hubble", "Projects". Never a date range, never what
+  the title already says ("Hackathon" under Platanus Hack).
+- **The full-screen viewer's caption** (`PhotoViewer`) is the name on one
+  line, the post's words when it has any (3 lines at most on a desk, 2 on
+  a phone, so a phone is never full of text), then the count, an even 0.5rem apart; its height is fixed for
+  one opening so the frame never moves while it turns.
+  The CV page and `/playlist` were built and removed on 2026-12-09 (Juan).
+- **What I Watch** and **My Tops** (Juan, 2026-12-09) are two More of Me
+  cards drawn by ONE component, `WatchFeed.astro` (`mode="youtube"` /
+  `mode="tops"`), in the Photos card's frame. For part of that day they
+  were one card, "What I Watch and Play", with YouTube, movies and games
+  as three slides; Juan split them because YouTube's likes are not
+  ordered and his tops are, and because the slide arrows were hard to see
+  over YouTube's busy grid. `/more-of-me/what-i-watch-and-play` 301s to
+  `/more-of-me/what-i-watch`.
+  **Both are TABBED** (Juan, 2026-12-09, after a floating switch, slides
+  and one long list of sections were each tried that day), and the tabs
+  are a PILL AT THE FRAME'S FOOT (global.css `.feed-tabs`; titles above
+  the media were tried first): glass, a hairline and mono chips at the site's floating height (`--float-h`, 40px,
+  the deck's arrows), mono 12px chips 30px tall, centred 12px up from
+  the foot on a desk. **On a phone the pill is FULL WIDTH AT THE FRAME'S
+  HEAD** (Juan, 2026-12-10, after the foot and a line of text under the
+  frame were both rejected): 12px in from the frame's top and sides, each
+  chip starting at its own name and sharing what is left (measured on a
+  375px phone: "Videos que me gustan" 173px and whole), panes starting
+  12px under it and scrolling beneath its glass.
+  The panes stand one over the other, cross-fade linearly on
+  `--dur-quick`, each keeps its own scroll and scrolls clear of the pill
+  (`--feed-switch-clear`); arrow keys move between tabs. **Their media
+  touch the frame** (Juan: no inset, horizontal or vertical): the
+  frame's rounded clip is the only corner, tiles 2px apart. My Tops'
+  rows are words, so they keep `--feed-pad` (32px desk, 24px phone), and
+  the list is NARROW and CENTRED IN THE ROOM ABOVE THE PILL (Juan,
+  2026-12-10): 22rem at most, its pane ending at the pill's top edge
+  (measured at 1440 × 900: 352px wide, 155.6px each side, 58.7px from
+  the frame's top to the first art and from the last art to the pill); on a phone it is centred between the pill and the card's
+  name (40.4px under the pill, 39.6px over the name's ink).
+  **No `PhotosFeed` grid is inset** (Photos, Cosmos)
+  (Juan): its tiles touch the frame's border, 2px apart, and the frame's
+  own rounded clip is their only corner. A 2px inset there showed as a
+  ring of ground at the frame's rounded edge (Juan's screenshot), and
+  per-tile rounding was tried and removed the same day. **On a phone every feed ends just over the card's name**
+  (`--feed-foot-clear`, 4.25rem; Juan, 2026-12-10: 7rem was too much
+  scroll): the last row stops about 12px above the name's ink (measured
+  11 in What I Watch and Cosmos); the scrim's faint top may lie over it.
+  **The page's light follows the tab shown**: each pane carries its own
+  scene (`data-group-scene`) and showing it writes that onto the card's
+  `data-scene` — the Songs card's mechanism — so Top Movies and Top
+  Video Games light the page differently. The card's own `scene`
+  (`lib/likes.ts`) is its FIRST tab's, so the first paint already
+  matches.
+  - **What I Watch** (`/more-of-me/what-i-watch`, subtitle "YouTube")
+    shows his liked videos ("Liked Videos"), then his subscriptions
+    ("Subscriptions"). Videos are 16:9 tiles showing YouTube's
+    `hqdefault` (480 × 360, the only size every video has) cropped to its
+    16:9 picture, at their own size with nothing blurred behind; three
+    across on a desktop and two on a phone. A subscription is a square
+    tile, four across at every width (Juan: three read too big, five
+    too small), the channel's picture filling it;
+    every tile Photos' own (press scale, picture eases in on hover).
+  - **My Tops** (`/more-of-me/my-tops`, subtitle "Movies · Games") is his
+    top four movies and top four games, in his order (`TOP_MOVIES` /
+    `TOP_GAMES` in `lib/watch.ts`, written by hand), as two groups, "Top
+    Movies" then "Top Video Games" ("Top películas", "Top videojuegos"),
+    each drawn AS TOPPER DREW A TOP: ranked rows — the rank at
+    22px in Topper's `PODIUM_COLORS` (gold, silver, bronze, then muted),
+    the art square at 0.15 radius, the name in regular weight on two lines
+    at most, separators inset to the art. Until the groups (2026-12-09)
+    they were two slides behind Photos' arrows and `1/2` count. A movie opens its studio's page (Warner
+    Bros., Disney, Universal Pictures At Home), a game its US PlayStation
+    Store page — never Wikipedia (Juan); only the
+    pictures come from Wikimedia, linked, with the named User-Agent it
+    asks for (`lib/scene.ts`). Its words say he made them in Topper,
+    that had he kept Topper going they would be seen there, and that he
+    shares them here instead ("Topper" is plain text, not a link).
+  - Both sit behind the shared sign-in, each with its own gate line.
+  A Photos-family grid's backdrop is computed from ALL its pictures
+  (`sceneOf` on the whole list), never the first; these two cards light
+  per group (above). `sceneOf` skips empty hue bins, so a build where
+  Wikimedia refuses every fetch lights the neutral light, never
+  "#NaNNaNNaN". The header over every
+  feed was one component, `FeedHead.astro`, until the bar was removed.
+  It sits behind the SAME Google sign-in (one sign-in unlocks all,
+  through the `visitor:auth` event). It has no recording, so the narrator
+  shows its switched-off variant there (`.is-voiceless`). Its data is `src/data/watch.json`,
+  written by `npm run watch` (`scripts/sync-watch.mjs`) from a YouTube
+  Takeout export left in `~/Downloads/Takeout`, never in a repo. Takeout
+  leaves out Liked videos, so Juan copies them to a private "Liked"
+  playlist first — the script's header has the steps. Channels in its
+  `HIDDEN_FROM_LIKES` (his brother's gaming channel) never show among the
+  videos but stay in the subscriptions; channels in its
+  `HIDDEN_FROM_SUBSCRIPTIONS` (by channel id) stay out of the
+  subscriptions, though a video of theirs he liked still shows.
+- **The launch banner** (`LaunchBanner`, over the hero only) announces
+  the newest thing on the site: Sound Shaper on the web until 2026-12-09,
+  now the new More of Me SECTIONS ("New sections: What I Watch · My
+  Tops", then "Take a Look"; on a phone the lead is
+  "New:" and the button its chevron alone, so the line fits 390px in
+  every language), opening What I Watch. Each announcement
+  takes a new `localStorage` key, so someone who closed the last one
+  sees it.
+- **The Links modal's last row** is the copyright on the left and the
+  profiles on the right, on a desk and a phone (Juan, 2026-12-09). **A
+  column holds six links at most** (Juan, 2026-12-09; `MAX_LINKS` in
+  `SiteFooter`, and the build fails on a seventh): a column that needs
+  more is two subjects. Sound Shaper's column is its own pages only —
+  Privacy Policy, Terms and Conditions (the Legal column's order), then
+  Support and Delete Account. App Store, Web App and Try It Here links,
+  under a second "Help and Legal" heading, were tried that day and
+  removed. The labels stay one line on a 390px phone.
 - **Dark only.** Language is an in-place preference (`html[data-lang]`, en / es
   / zh), never a URL; a link may carry `?lang=` for that visit only, and with
   none the browser's language wins over English.
@@ -158,6 +337,12 @@ onto the card's one `<audio>`. Nothing is fetched until Auto DJ is switched
 on; then it reads every song once (~70 MB the first time) and keeps only each
 song's map in `localStorage`.
 
+**Playback Speed is the platinum's range, 0.5–1.5×** (Juan, 2026-12-09):
+the app opens at 0.75–1.25× and widens to 0.5–1.5× once its platinum is
+earned; the card has no trophies, so it shows the app in full by default
+(`RATE_MIN` / `RATE_MAX` in `lib/shaper.ts`). Auto DJ's own pace stays
+inside 0.75–1.25×, as it does in the app.
+
 ## Copy
 
 - First person, plain, short sentences — Juan's voice, never an AI's: no
@@ -172,6 +357,28 @@ song's map in `localStorage`.
 
 ## Brand & UI rules (infer by default — never wait to be told)
 
+**EVERY RULE BELOW IS VERIFIED BY MEASUREMENT, NEVER BY EYE** (Juan,
+2026-12-09). Consistency across every page, component and flow is the
+product; a screenshot that "looks fine" proves none of it. Before calling
+anything new done, measure it against the rule it falls under and against
+its nearest neighbour already on the site, in a real browser
+(`getComputedStyle`, `getBoundingClientRect`, a headless probe):
+
+- **Type** — computed family, size, weight, line height, ink.
+- **Shape and space** — radius, border, shadow, gaps, in the site's tokens.
+- **Motion** — which token it moves on (`--dur-quick` / `--dur-turn`,
+  `--ease`), and its timing sampled frame by frame.
+- **Loading** — sample EVERY FRAME from navigation on a throttled CPU
+  (4×), desktop and phone, and fail on any frame where something is
+  visible but not yet where it settles: an element that appears and then
+  moves is a flicker, even when the settled frame is perfect.
+- **States** — each variant (hover, disabled, empty, locked, no
+  recording) against the control it is a variant of.
+
+Two misses that made this a rule, both found by Juan and both invisible in
+a settled screenshot: "No audio" drew in Arial, and the narrator appeared
+over the text and slid up to 120px into place while the page settled.
+
 The `#F5F5F5` / `#222222` neutrals, the stroke-built "jv" mark, no webfonts.
 The favicon (`public/favicon.svg`) and `src/components/AppTile.astro` are
 ports of the apps' brand tile — when the palette changes, follow the brand
@@ -182,6 +389,49 @@ runbook in the portfolio's `AGENTS.md`, which lists these two files.
   `.is-dismissed` / `.is-open`) that transitions `opacity` (and `scale` where
   appropriate) on `--dur-quick` or `--dur-turn` (`var(--ease)`).
 - **Every media frame uses the site's `rem` tokens (invariant under browser zoom).** Corner radius is always in `rem` (`--media-radius: 2.5rem` / `--media-radius-flat: 1.25rem` on desktop, `2rem` / `1rem` on mobile `<= 48rem` for screens and cards; `--nar-video-r: 0.75rem` on desktop and `0.625rem` on mobile for the compact `9:16` narration video companion, matching the Songs player's tighter web borders rather than an iOS screen bezel; never `svh`/`vw`, which invert under browser zoom) — paired with `border: 1px solid var(--hairline)`, `background: var(--surface)` and the two-layer shadow (`0 2rem 4rem rgba(0, 0, 0, 0.55), 0 0.5rem 1.25rem rgba(0, 0, 0, 0.4)`).
+- **One face, everywhere** (Juan, 2026-12-09). Every word on the site is
+  `--font-sans` (or `--font-mono` for labels). Controls inherit it from the
+  base rule in `global.css` (`button, input, select, textarea {
+  font-family: inherit }`), because browsers otherwise draw them in their
+  own Arial.
+- **The narrator is ONE circle with two variants** (Juan, 2026-12-09). On
+  the page's first paint it fades and scales in from 0.9 on `--dur-quick`
+  / `--ease` (`lib/narratorPresence.ts`: `is-booting`, `is-appearing`).
+  Whether it is switched off follows WHICHEVER BLOCK OWNS IT
+  (`syncVoiceless` in `director.ts`, from `showing` each render): a deck
+  whose card in front has no recording, never the footer or the hero, so
+  scrolling from What I Watch down to the footer turns it back to play.
+  On a card with no recording it never leaves: it keeps its box and its
+  glide between cards and turns DISABLED (`is-voiceless` +
+  `aria-disabled`, never `disabled`, which would deafen it) — only its
+  inside changes, the play glyph easing out as the SAME glyph struck
+  through eases in (a slash, no X), in `--ink-3`. Hovered on a desk,
+  focused, or tapped on a phone, a TOOLTIP beside it (`.nar-tip`, never a
+  toast — a toast is far from what it explains) says `narration.none`
+  ("This section has no audio."): 10px to its right, centred, on a desk;
+  above it, right-aligned, where the right has no room (the phone's
+  docked circle). It lives under `<body>` so no section's stacking hides
+  it, and leaves on scroll. Juan rejected the words "No audio" in the
+  circle (2026-12-09). Its hand-over with the 9:16 video is a choreographed morph
+  and keeps its own timings. **It appears only where it settles**
+  (`revealNarrator` in `director.ts`): after the page's `load`, once its
+  place has held still for six frames (2.5 s at most), and on a desk its
+  entrance scale rides inside its placing transform (`--nar-in`) so it
+  grows around its own centre instead of drifting toward the corner.
+- **A scroll box's cut edge never shows** (Juan, 2026-12-09). Every
+  `[data-cap]` box keeps its six (or its phone's) clear lines and fades
+  the next one through a DEEP bottom padding, `--cap-fade` 2.25em (was
+  1.15em, and Juan still saw the cut), on a five-stop S curve; the top
+  fade stays `--cap-fade-top` 1.15em so scrolling never dims more of the
+  first line. A phone's `fill` boxes count only 1.15em of it against the
+  room, so they keep the lines they had. These are the site's only scroll
+  fades.
+- **Words over a picture stand on ONE scrim** (Juan, 2026-12-09): `--scrim`
+  in `global.css` (an eased curve to 0.82 black) under Photos' post caption,
+  the Songs card's console and What I Watch's tiles; `--scrim-top` for words
+  at a picture's head, `--scrim-ground` for a phone card's name fading into
+  the page. A surface sets only its padding (how tall the scrim is), never
+  its own gradient stops.
 - **Media hand-overs cross-fade linearly on `--dur-quick`.** Whether switching
   photos in `PanelDeck`, `PhotosFeed` or `PhotoViewer`, the leaving and arriving
   layers use `transition: opacity var(--dur-quick) linear` (`220ms`, matching

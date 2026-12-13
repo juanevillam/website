@@ -59,6 +59,21 @@ const NEUTRAL_STRENGTH = 0.7;
 
 const cache = new Map<string, Scene>();
 
+/** A picture the site does not hold (What I Watch's YouTube thumbnails),
+ *  fetched once per build. A fetch that fails lights nothing rather than
+ *  failing the build: the scene is the pictures that did arrive. */
+const remote = async (url: string) => {
+  try {
+    // A named client: Wikimedia (the tops' posters) refuses anonymous ones.
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'website-build/1.0' },
+    });
+    return res.ok ? await res.arrayBuffer() : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 /** Where the site's pictures are on disk, at build time — from the project
  *  root, not import.meta.url: the build runs this from a bundled chunk
  *  whose depth under dist/ is the bundler's to choose. */
@@ -121,8 +136,11 @@ export const sceneOf = async (src: string | string[]): Promise<Scene> => {
   let pixels = 0;
   let chromatic = 0;
   for (const s of srcs) {
-    const file = path.join(PUBLIC, s.split('?')[0]);
-    const { data, info } = await sharp(file)
+    const input = /^https?:/.test(s)
+      ? await remote(s)
+      : path.join(PUBLIC, s.split('?')[0]);
+    if (!input) continue;
+    const { data, info } = await sharp(input)
       .resize(64, 64, { fit: 'inside' })
       .removeAlpha()
       .raw()
@@ -148,7 +166,10 @@ export const sceneOf = async (src: string | string[]): Promise<Scene> => {
 
   const ranked = bins
     .map((bin, i) => ({ ...bin, i }))
-    .filter(bin => bin.w >= pixels * MIN_COVER);
+    // `w > 0` too: with no picture arriving (Wikimedia refusing a run of
+    // fetches) `pixels` is 0, every empty bin passed, and the page was lit
+    // with "#NaNNaNNaN" instead of the neutral light.
+    .filter(bin => bin.w > 0 && bin.w >= pixels * MIN_COVER);
   // How a hue earns its place depends on the picture. A dark app screen is
   // black chrome around a few small covers, and there the most COLOURFUL
   // hue is the one the eye takes from it — a red cover over the dim brown
