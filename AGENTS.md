@@ -139,8 +139,13 @@ with Cloudflare's nameservers. Sound Shaper's legal pages
   measured centred to 0.01px). **A new random order every visit**
   (Juan: in order read boring; `VideoTiles shuffle`, dealt before the
   tab can be seen). These are a SELECTION Juan chose to share, not all
-  his videos or photos. On 2026-12-13: Berlin 32, Prague 25, Zaragoza 7
-  (64); Cádiz and El Guaical were added and taken out the same day.
+  his videos or photos. **The list IS his "Website" playlist** (Juan,
+  2026-12-13): the videos he picked from several unlisted playlists, put
+  into one; `npm run travel-videos -- --playlist <link>` makes the file
+  exactly that playlist (all of it, past the page's first 100; each
+  place read from its title). 144 videos in 14 places on 2026-12-13, 16
+  of them wide, and "The Facebook Clone - part 1" among them by his
+  choice.
 - **Every feed post has its own address** (Juan, 2026-12-09):
   `PhotosFeed`'s `param` — Cosmos
   `?image=pillars-of-creation`, Photos `?photo=andalusia`. Opening a post
