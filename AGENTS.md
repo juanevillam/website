@@ -400,6 +400,9 @@ runbook in the portfolio's `AGENTS.md`, which lists these two files.
   path (within 0.6% of the radius); the `squircle` keyword at the same radius is
   far too square. Browsers without `corner-shape` (Safari before 27.3) get the
   plain arc at the plain radius. Circles, pills and corners under 8px stay round.
+- **The Songs player's Shape sheet is the app's grouped form at 15/17 of its
+  size**: rows 46, content 18 in, cards 23, the app's system colors. Change a
+  measure there only with Sound Shaper's own (`sound-shaper/docs/web.md`).
 - **Every media frame uses the site's `rem` tokens (invariant under browser zoom).** Corner radius is always in `rem` (`--media-radius: 2.5rem` / `--media-radius-flat: 1.25rem` on desktop, `2rem` / `1rem` on mobile `<= 48rem` for screens and cards; `--nar-video-r: 0.75rem` on desktop and `0.625rem` on mobile for the compact `9:16` narration video companion, matching the Songs player's tighter web borders rather than an iOS screen bezel; never `svh`/`vw`, which invert under browser zoom) — paired with `border: 1px solid var(--hairline)`, `background: var(--surface)` and the two-layer shadow (`0 2rem 4rem rgba(0, 0, 0, 0.55), 0 0.5rem 1.25rem rgba(0, 0, 0, 0.4)`).
 - **One face, everywhere** (Juan, 2026-12-09). Every word on the site is
   `--font-sans` (or `--font-mono` for labels). Controls inherit it from the

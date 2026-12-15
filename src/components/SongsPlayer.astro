@@ -478,7 +478,7 @@ const groups = [
     --faint: rgb(235 235 245 / 0.3);
     --track: rgb(120 120 128 / 0.36);
     --switch-on: #30d158;
-    --accent: rgb(10 132 255);
+    --accent: rgb(0 145 255);
     --edge-bg: rgb(36 36 38 / 0.86);
     --edge-line: rgb(255 255 255 / 0.14);
     --spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -1428,13 +1428,13 @@ const groups = [
 
   /* A phone's sheet keeps finger-sized rows and thumbs. */
   .songs[data-narrow] .cell {
-    min-height: 2.75rem;
+    min-height: 3.25rem;
   }
 
   .songs[data-narrow] .slider::-webkit-slider-thumb {
-    width: 1.625rem;
-    height: 1.625rem;
-    margin-top: -0.6875rem;
+    width: 2.3125rem;
+    height: 1.5rem;
+    margin-top: -0.59375rem;
   }
 
   /* The player under a sheet steps back, as iOS's does. */
@@ -1564,7 +1564,7 @@ const groups = [
     display: flex;
     justify-content: space-between;
     margin: 0 0 0.3125rem;
-    padding: 0 0.875rem;
+    padding: 0 1.125rem;
     font-size: 0.75rem;
     font-weight: 400;
     color: var(--muted);
@@ -1585,12 +1585,21 @@ const groups = [
     display: none;
   }
 
+  /* The app's grouped card (26, rows 52, content 20 in) at this sheet's
+     scale: its 15px type against the app's 17. */
   .card,
   .section > .picker {
-    border-radius: calc(0.625rem * var(--corner-scale));
+    border-radius: calc(1.4375rem * var(--corner-scale));
     corner-shape: var(--corner-curve);
     background: var(--cell-bg);
     overflow: hidden;
+  }
+
+  /* One row alone is a capsule, as iOS draws it. */
+  .card:has(> .cell:only-child),
+  .section > .picker {
+    border-radius: 1.4375rem;
+    corner-shape: round;
   }
 
   .cell {
@@ -1599,8 +1608,8 @@ const groups = [
     align-items: center;
     justify-content: space-between;
     gap: 0.625rem;
-    min-height: 2.375rem;
-    padding: 0.25rem 0.875rem;
+    min-height: 2.875rem;
+    padding: 0.25rem 1.125rem;
     font-size: 0.9375rem;
   }
 
@@ -1608,8 +1617,8 @@ const groups = [
     content: '';
     position: absolute;
     top: 0;
-    left: 0.875rem;
-    right: 0.875rem;
+    left: 1.125rem;
+    right: 1.125rem;
     height: 1px;
     background: var(--separator);
   }
@@ -1637,7 +1646,7 @@ const groups = [
 
   .section-foot {
     margin: 0.3125rem 0 0;
-    padding: 0 0.875rem;
+    padding: 0 1.125rem;
     font-size: 0.75rem;
     line-height: 1.35;
     color: var(--muted);
@@ -1932,13 +1941,13 @@ const groups = [
   }
 
   .slider::-webkit-slider-runnable-track {
-    height: 0.25rem;
+    height: 0.3125rem;
     border-radius: 999px;
     background: linear-gradient(to right, var(--ink) var(--p), var(--track) var(--p));
   }
 
   .slider::-moz-range-track {
-    height: 0.25rem;
+    height: 0.3125rem;
     border-radius: 999px;
     background: linear-gradient(to right, var(--ink) var(--p), var(--track) var(--p));
   }
@@ -1947,7 +1956,7 @@ const groups = [
     -webkit-appearance: none;
     width: 2.125rem;
     height: 1.375rem;
-    margin-top: -0.5625rem;
+    margin-top: -0.53125rem;
     border: 0;
     border-radius: 999px;
     background: #fff;
