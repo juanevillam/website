@@ -420,7 +420,8 @@ const SOCIAL = [
     flex-direction: column;
     gap: 1.75rem;
     padding: 1.5rem 1.75rem 1.75rem;
-    border-radius: 1.25rem;
+    border-radius: calc(1.25rem * var(--corner-scale));
+    corner-shape: var(--corner-curve);
     border: 1px solid rgb(255 255 255 / 0.1);
     background: rgb(18 18 18 / 0.88);
     backdrop-filter: blur(24px) saturate(1.8);

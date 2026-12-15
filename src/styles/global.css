@@ -142,6 +142,18 @@
      Matches the Songs player's web sheet/dock standard (1.25rem). */
   --media-radius: 2.5rem;
   --media-radius-flat: 1.25rem;
+  /* APPLE'S CORNER. iOS corners are CONTINUOUS: the curve eases into the edge
+     instead of meeting it as a circle's arc does. `corner-shape` draws one
+     (Safari 27.3, Chrome 139), but its `squircle` keyword at the same radius
+     is visibly too square. This pair was fitted to the path CoreGraphics
+     draws for `.continuous` and stays within 0.6% of the radius. A radius is
+     written as Apple's own number times the scale, always WITH the curve:
+       border-radius: calc(1.625rem * var(--corner-scale));
+       corner-shape: var(--corner-curve);
+     Without support both fall back to the plain round corner. Circles, pills
+     and corners under 8px stay round. */
+  --corner-scale: 1;
+  --corner-curve: round;
   /* My Tops' rows' inset inside the media frame (WatchFeed): 32px desk,
      24px phone. Media there touch the frame (Juan, 2026-12-09). */
   --feed-pad: 2rem;
@@ -210,6 +222,13 @@
   );
 
   color-scheme: dark;
+}
+
+@supports (corner-shape: superellipse(1.64)) {
+  :root {
+    --corner-scale: 1.44;
+    --corner-curve: superellipse(1.64);
+  }
 }
 
 @media (max-width: 64rem) {

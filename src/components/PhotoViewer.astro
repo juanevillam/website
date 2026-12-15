@@ -312,7 +312,8 @@ import T from './T.astro';
     aspect-ratio: 3 / 2;
     overflow: hidden;
     border: 1px solid var(--hairline);
-    border-radius: var(--media-radius-flat);
+    border-radius: calc(var(--media-radius-flat) * var(--corner-scale));
+    corner-shape: var(--corner-curve);
     background: var(--ground);
     box-shadow:
       0 2rem 4rem rgba(0, 0, 0, 0.55),
@@ -510,8 +511,8 @@ import T from './T.astro';
     height: var(--demo-h);
     width: calc(var(--demo-h) / var(--demo-ratio));
     aspect-ratio: 1179 / 2556;
-    border-radius: var(--demo-r) var(--demo-r) calc(var(--demo-r) * 1.136)
-      calc(var(--demo-r) * 1.136);
+    border-radius: calc(var(--demo-r) * var(--corner-scale)) calc(var(--demo-r) * var(--corner-scale)) calc(calc(var(--demo-r) * 1.136) * var(--corner-scale)) calc(calc(var(--demo-r) * 1.136) * var(--corner-scale));
+    corner-shape: var(--corner-curve);
     background: var(--surface);
   }
 

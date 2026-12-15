@@ -380,7 +380,8 @@ const videoScene = tabbed ? sceneAttr(await sceneOf(videos.map(videoThumb))) : u
   .gate-card {
     width: min(21.5rem, 100%);
     padding: 1.25rem;
-    border-radius: 1.25rem;
+    border-radius: calc(1.25rem * var(--corner-scale));
+    corner-shape: var(--corner-curve);
     border: 1px solid var(--hairline);
     background: color-mix(in srgb, var(--surface) 86%, transparent);
     backdrop-filter: blur(18px) saturate(1.8);

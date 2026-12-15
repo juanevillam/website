@@ -393,6 +393,13 @@ runbook in the portfolio's `AGENTS.md`, which lists these two files.
   element in or out with raw `[hidden]` alone: toggle a state class (e.g.
   `.is-dismissed` / `.is-open`) that transitions `opacity` (and `scale` where
   appropriate) on `--dur-quick` or `--dur-turn` (`var(--ease)`).
+- **Corners are Apple's continuous curve, never a plain arc**: write Apple's own
+  radius times the scale, always with the curve —
+  `border-radius: calc(1.625rem * var(--corner-scale)); corner-shape: var(--corner-curve);`.
+  The pair (1.44, `superellipse(1.64)`) was fitted to CoreGraphics' `.continuous`
+  path (within 0.6% of the radius); the `squircle` keyword at the same radius is
+  far too square. Browsers without `corner-shape` (Safari before 27.3) get the
+  plain arc at the plain radius. Circles, pills and corners under 8px stay round.
 - **Every media frame uses the site's `rem` tokens (invariant under browser zoom).** Corner radius is always in `rem` (`--media-radius: 2.5rem` / `--media-radius-flat: 1.25rem` on desktop, `2rem` / `1rem` on mobile `<= 48rem` for screens and cards; `--nar-video-r: 0.75rem` on desktop and `0.625rem` on mobile for the compact `9:16` narration video companion, matching the Songs player's tighter web borders rather than an iOS screen bezel; never `svh`/`vw`, which invert under browser zoom) — paired with `border: 1px solid var(--hairline)`, `background: var(--surface)` and the two-layer shadow (`0 2rem 4rem rgba(0, 0, 0, 0.55), 0 0.5rem 1.25rem rgba(0, 0, 0, 0.4)`).
 - **One face, everywhere** (Juan, 2026-12-09). Every word on the site is
   `--font-sans` (or `--font-mono` for labels). Controls inherit it from the

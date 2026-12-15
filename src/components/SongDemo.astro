@@ -131,8 +131,8 @@ import { SONGS } from '../lib/narration';
     height: var(--demo-h);
     width: auto;
     border: 1px solid var(--hairline);
-    border-radius: var(--demo-r) var(--demo-r) calc(var(--demo-r) * 1.136)
-      calc(var(--demo-r) * 1.136);
+    border-radius: calc(var(--demo-r) * var(--corner-scale)) calc(var(--demo-r) * var(--corner-scale)) calc(calc(var(--demo-r) * 1.136) * var(--corner-scale)) calc(calc(var(--demo-r) * 1.136) * var(--corner-scale));
+    corner-shape: var(--corner-curve);
     background: var(--surface);
     box-shadow:
       0 2rem 4rem rgba(0, 0, 0, 0.55),

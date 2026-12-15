@@ -427,7 +427,8 @@ import T from './T.astro';
     width: var(--nar-video-w, 8.75rem);
     height: var(--nar-video-h, 15.56rem);
     border: 1px solid var(--hairline);
-    border-radius: var(--nar-video-r);
+    border-radius: calc(var(--nar-video-r) * var(--corner-scale));
+    corner-shape: var(--corner-curve);
     background: color-mix(in srgb, var(--surface) 82%, transparent);
     backdrop-filter: blur(12px);
     box-shadow:
@@ -443,6 +444,7 @@ import T from './T.astro';
       width var(--morph-dur) var(--morph-ease),
       height var(--morph-dur) var(--morph-ease),
       border-radius var(--morph-dur) var(--morph-ease),
+      corner-shape var(--morph-dur) var(--morph-ease),
       box-shadow var(--morph-dur) var(--morph-ease),
       opacity 35ms linear 0ms,
       border-color var(--hover);
@@ -463,6 +465,7 @@ import T from './T.astro';
     width: var(--narrator-w);
     height: var(--narrator-h);
     border-radius: calc(var(--narrator-h) / 2);
+    corner-shape: round;
     box-shadow: none;
     translate: var(--morph-dx, 0px) var(--morph-dy, 0px);
     opacity: 0;
@@ -472,6 +475,7 @@ import T from './T.astro';
       width var(--morph-dur) var(--morph-ease),
       height var(--morph-dur) var(--morph-ease),
       border-radius var(--morph-dur) var(--morph-ease),
+      corner-shape var(--morph-dur) var(--morph-ease),
       box-shadow var(--morph-dur) var(--morph-ease),
       opacity 55ms linear 185ms;
   }

@@ -469,8 +469,8 @@ const focusPath =
     height: var(--shot-h);
     width: auto;
     max-width: none;
-    border-radius: var(--shot-r) var(--shot-r) calc(var(--shot-r) * 1.136)
-      calc(var(--shot-r) * 1.136);
+    border-radius: calc(var(--shot-r) * var(--corner-scale)) calc(var(--shot-r) * var(--corner-scale)) calc(calc(var(--shot-r) * 1.136) * var(--corner-scale)) calc(calc(var(--shot-r) * 1.136) * var(--corner-scale));
+    corner-shape: var(--corner-curve);
     border: 1px solid var(--hairline);
     box-shadow:
       0 2rem 4rem rgba(0, 0, 0, 0.55),
@@ -794,6 +794,10 @@ const focusPath =
         boxShadow: look.boxShadow,
         overflow: 'hidden',
       });
+      ghost.style.setProperty(
+        'corner-shape',
+        look.getPropertyValue('corner-shape'),
+      );
       root.append(ghost);
       const scale = end.h / start.h;
       const scaleX = end.w / start.w;

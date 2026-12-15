@@ -107,7 +107,7 @@ const STORES = (
   .badge-link {
     display: inline-flex;
     text-decoration: none;
-    border-radius: 0.5rem;
+    border-radius: 0.5rem; /* the focus ring: Apple's artwork keeps its own arc */
     transition: opacity var(--hover);
   }
 
@@ -136,7 +136,8 @@ const STORES = (
     height: 3rem;
     padding: 0 1.125rem 0 1rem;
     border: 1px solid var(--hairline);
-    border-radius: 0.75rem;
+    border-radius: calc(0.75rem * var(--corner-scale));
+    corner-shape: var(--corner-curve);
     color: var(--ink);
     cursor: default;
     user-select: none;

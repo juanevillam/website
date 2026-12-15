@@ -318,7 +318,8 @@ const GOOGLE_CLIENT_ID =
     flex: none;
     width: 3.5rem;
     height: 3.5rem;
-    border-radius: 0.525rem;
+    border-radius: calc(0.525rem * var(--corner-scale));
+    corner-shape: var(--corner-curve);
     overflow: hidden;
     background: color-mix(in srgb, var(--ink) 8%, transparent);
   }
@@ -385,7 +386,8 @@ const GOOGLE_CLIENT_ID =
   .gate-card {
     width: min(21.5rem, 100%);
     padding: 1.25rem;
-    border-radius: 1.25rem;
+    border-radius: calc(1.25rem * var(--corner-scale));
+    corner-shape: var(--corner-curve);
     border: 1px solid var(--hairline);
     background: color-mix(in srgb, var(--surface) 86%, transparent);
     backdrop-filter: blur(18px) saturate(1.8);
@@ -493,7 +495,7 @@ const GOOGLE_CLIENT_ID =
     .w-row-art {
       width: 3rem;
       height: 3rem;
-      border-radius: 0.45rem;
+      border-radius: calc(0.45rem * var(--corner-scale));
     }
 
     .w-rank li + li::before {

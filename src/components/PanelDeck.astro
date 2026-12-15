@@ -677,7 +677,8 @@ for (const p of items)
     overflow: hidden;
     border: 1px solid var(--hairline);
     /* Half the stories' phone corner — a flat picture's (global.css). */
-    border-radius: var(--media-radius-flat);
+    border-radius: calc(var(--media-radius-flat) * var(--corner-scale));
+    corner-shape: var(--corner-curve);
     background: var(--surface);
     box-shadow:
       0 2rem 4rem rgba(0, 0, 0, 0.55),
