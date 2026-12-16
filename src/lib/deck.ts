@@ -186,6 +186,8 @@ export const watchSlots = (cards: HTMLElement[], fn: () => void) => {
   for (const card of cards) {
     const slot = card.querySelector<HTMLElement>('.narr-slot');
     for (const el of slot?.parentElement?.children ?? [])
-      if (el !== slot) ro.observe(el);
+      // Its border box: a capped paragraph grows by its padding alone, which the
+      // content box says nothing of, and the voice then stood on the buttons.
+      if (el !== slot) ro.observe(el, { box: 'border-box' });
   }
 };
