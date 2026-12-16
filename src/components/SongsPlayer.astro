@@ -3,9 +3,9 @@ import T from './T.astro';
 import AppTile from './AppTile.astro';
 import { SONGS, songSrc, coverSrc, thumbSrc } from '../lib/likes';
 import { sceneAttr, sceneOf } from '../lib/scene';
-import { BANDS, EQ_MAX_DB, EQ_MIN_DB, LEVELS, PRESETS, RATE_LAST_STOP, rateToStop } from '../lib/shaper';
-import { AUTO_DJ_MODES } from '../lib/autoDj/plan';
-import type { UIKey } from '../i18n/ui';
+import ShapeForm from './ShapeForm.astro';
+import DjSheet from './DjSheet.astro';
+import { ui, type Locale, type UIKey } from '../i18n/ui';
 
 /**
  * THE SONGS CARD'S SCREEN (MoreOfMe) — Juan's library in a small
@@ -15,11 +15,10 @@ import type { UIKey } from '../i18n/ui';
  * filling its column, the plain transport over its middle, the title bold
  * over a muted artist and Apple's media scrubber over its foot, and the
  * Shape card in the bar — with the song and its shape as its summary.
- * The Shape sheet is the app's iOS Form, row for row (lib/shaper has its
- * numbers): Presets, Equalizer, Playback Speed, Preserve Pitch, Echo,
- * Next Room, every one heard live. A read-only preview — no clips,
- * nothing saved, no account. The mark links to Sound Shaper's own
- * section of the landing.
+ * The Shape sheet and DJ Juan are the app's, and so is what is under them:
+ * `src/sound-shaper` holds its own files (AGENTS.md, Songs). A read-only
+ * preview — no clips, nothing saved, no account. The mark links to Sound
+ * Shaper's own section of the landing.
  *
  * The list is his top, ranked, then the rest of his library from A to Z
  * under a title of its own. On a desk it stands beside the
@@ -50,22 +49,16 @@ const songs = await Promise.all(
 const top = SONGS.filter(s => s.top).length;
 const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
 const first = songs[0];
-// The words the script writes itself (a summary, a picker's options), in
-// every language: it reads the one html[data-lang] names.
-const WORDS: UIKey[] = [
-  ...PRESETS.map(p => `eq.presets.${p.id}` as UIKey),
-  'shape.custom',
-  'shape.none',
-  'shape.pitchOff',
-  'shape.echo',
-  'shape.nextRoom',
-  ...LEVELS.map(l => `shape.levels.${l}` as UIKey),
-  ...AUTO_DJ_MODES.map(m => `shape.autoDjMode.${m}` as UIKey),
-  'songs.play',
-  'songs.pause',
-  'shape.autoDj',
-  'shape.autoDjProgress',
-];
+// Sound Shaper's words, in every language: the script writes with them
+// (src/sound-shaper/web/i18n.ts), in the one html[data-lang] names.
+const words = Object.fromEntries(
+  Object.entries(ui).map(([language, all]) => [
+    language,
+    Object.fromEntries(
+      Object.entries(all).filter(([k]) => k.startsWith('player.') || k === 'songs.play' || k === 'songs.pause'),
+    ),
+  ]),
+) as Record<Locale, Record<string, string>>;
 const row = (s: (typeof songs)[number], i: number) => ({ s, i });
 const groups = [
   { head: 'songs.top' as UIKey, rows: songs.slice(0, top).map(row), ranked: true },
@@ -196,7 +189,7 @@ const groups = [
             <circle cx="13" cy="18" r="2.6" fill="var(--glass-ink)" stroke="currentColor" stroke-width="1.7"></circle>
           </svg>
           <span class="dock-copy">
-            <span class="dock-label"><T k="shape.title" /></span>
+            <span class="dock-label"><T k="player.shape.title" /></span>
             <span class="dock-summary" data-shape-summary></span>
           </span>
         </button>
@@ -218,14 +211,14 @@ const groups = [
 
     <!-- The list: beside the artwork on a desk, a sheet on a phone. -->
     <div class="side" data-side aria-labelledby="songs-list-name">
-      <div class="bar list-bar">
+      <div class="bar list-bar" data-pull-bar>
         <span class="grabber" aria-hidden="true"></span>
         <h4 class="bar-title" id="songs-list-name" tabindex="-1"><T k="songs.library" /></h4>
-        <button type="button" class="close" data-close>
+        <button type="button" tabindex="0" class="close" data-close>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
           </svg>
-          <span class="sr"><T k="shape.done" /></span>
+          <span class="sr"><T k="songs.done" /></span>
         </button>
       </div>
       <div class="list" data-list data-scroll-edge>
@@ -271,179 +264,23 @@ const groups = [
     </div>
   </div>
 
-  <audio data-audio preload="none"></audio>
-  <div hidden data-words>
-    {
-      WORDS.map(k => (
-        <span data-k={k}>
-          <T k={k} />
-        </span>
-      ))
-    }
-  </div>
+  <script type="application/json" data-words is:inline set:html={JSON.stringify(words)} />
 
-  <!-- THE SHAPE SHEET — the app's iOS Form, section for section. It rises
-       over the player and leaves it playing. -->
+  <!-- THE SHAPE SHEET rises over the player and leaves it playing; DJ Juan's
+       stacks over it. -->
   <div class="sheet" data-sheet role="dialog" aria-modal="true" aria-labelledby="shape-title">
-    <div class="bar">
+    <div class="bar" data-pull-bar>
       <span class="grabber" aria-hidden="true"></span>
-      <h4 class="bar-title" id="shape-title" tabindex="-1"><T k="shape.title" /></h4>
-      <button type="button" class="close" data-close>
+      <h4 class="bar-title" id="shape-title" tabindex="-1"><T k="player.shape.title" /></h4>
+      <button type="button" tabindex="0" class="close" data-close>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
         </svg>
-        <span class="sr"><T k="shape.done" /></span>
+        <span class="sr"><T k="songs.done" /></span>
       </button>
     </div>
-    <div class="form" data-scroll-edge>
-      <div class="section" data-dj-section="presets">
-        <label class="cell picker" data-preset-row>
-          <span class="cell-name"><T k="shape.presets" /></span>
-          <span class="picker-value">
-            <select data-preset>
-              {PRESETS.map(p => <option value={p.id} data-k={`eq.presets.${p.id}`}>{p.id}</option>)}
-              <option value="custom" data-k="shape.custom" hidden disabled>custom</option>
-            </select>
-            <svg viewBox="0 0 12 18" aria-hidden="true">
-              <path d="M2.5 6.5 6 3l3.5 3.5M2.5 11.5 6 15l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
-            </svg>
-          </span>
-        </label>
-      </div>
-
-      <section class="section" data-dj-section="eq" aria-labelledby="songs-eq">
-        <h5 class="section-head split" id="songs-eq">
-          <span><T k="eq.title" /></span>
-          <span class="head-value" data-eq-db hidden aria-hidden="true"></span>
-        </h5>
-        <div class="card">
-          <div class="scope scope-eq" data-scope="eq" aria-hidden="true"></div>
-          {
-            BANDS.map((b, i) => (
-              <div class="cell band">
-                <span class="band-hz" aria-hidden="true">
-                  {b.label}
-                </span>
-                <input
-                  type="range"
-                  class="slider"
-                  data-band={i}
-                  min={EQ_MIN_DB}
-                  max={EQ_MAX_DB}
-                  step="1"
-                  value="0"
-                  aria-label={`${b.hz} Hz`}
-                  aria-valuetext="0 dB"
-                />
-                <span class="band-db" data-band-db={i} aria-hidden="true">
-                  0
-                </span>
-              </div>
-            ))
-          }
-        </div>
-        <p class="section-foot"><T k="eq.hint" /></p>
-      </section>
-
-      <section class="section" data-dj-section="speed" aria-labelledby="songs-speed">
-        <h5 class="section-head split" id="songs-speed">
-          <span><T k="shape.speed" /></span>
-          <span class="head-value" data-rate-label aria-hidden="true">1×</span>
-        </h5>
-        <div class="card">
-          <div class="cell">
-            <input
-              type="range"
-              class="slider"
-              data-rate
-              min="0"
-              max={RATE_LAST_STOP}
-              step="1"
-              value={rateToStop(1)}
-              aria-labelledby="songs-speed"
-              aria-valuetext="1×"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section class="section" data-dj-section="keepPitch">
-        <div class="card">
-          <div class="cell">
-            <span class="cell-name" id="songs-pitch"><T k="shape.keepPitch" /></span>
-            <button
-              type="button"
-              class="switch"
-              role="switch"
-              aria-checked="true"
-              data-pitch
-              aria-labelledby="songs-pitch"
-              aria-describedby="songs-pitch-foot"
-            >
-              <span class="knob"></span>
-            </button>
-          </div>
-        </div>
-        <p class="section-foot" id="songs-pitch-foot"><T k="shape.keepPitchDescription" /></p>
-      </section>
-
-      {
-        (['echo', 'nextRoom'] as const).map(fx => (
-          <section class="section" data-dj-section={fx}>
-            <div class="card">
-              <div
-                class:list={['scope', fx === 'echo' ? 'scope-echo' : 'scope-room']}
-                data-scope={fx}
-                aria-hidden="true"
-              />
-              <label class="cell picker" data-level-row={fx}>
-                <span class="cell-name">
-                  <T k={`shape.${fx}` as UIKey} />
-                </span>
-                <span class="picker-value">
-                  <span class="picker-meta" data-level-db={fx} hidden aria-hidden="true" />
-                  <select data-level={fx} aria-describedby={`songs-${fx}-foot`}>
-                    {LEVELS.map(l => (
-                      <option value={l} data-k={`shape.levels.${l}`}>{l}</option>
-                    ))}
-                  </select>
-                  <svg viewBox="0 0 12 18" aria-hidden="true">
-                    <path d="M2.5 6.5 6 3l3.5 3.5M2.5 11.5 6 15l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
-                  </svg>
-                </span>
-              </label>
-            </div>
-            <p class="section-foot" id={`songs-${fx}-foot`}>
-              <T k={`shape.${fx}Description` as UIKey} />
-            </p>
-          </section>
-        ))
-      }
-
-      <!-- AUTO DJ — the app's last Shape section: a menu picker (Off,
-           This Song, All Songs), a footer, and while the songs are read in
-           All Songs mode a "Reading Songs · 3 of 9" row. -->
-      <section class="section">
-        <div class="card">
-          <label class="cell picker">
-            <span class="cell-name"><T k="shape.autoDj" /></span>
-            <span class="picker-value">
-              <select data-dj-mode aria-describedby="songs-dj-foot">
-                {AUTO_DJ_MODES.map(m => <option value={m} data-k={`shape.autoDjMode.${m}`}>{m}</option>)}
-              </select>
-              <svg viewBox="0 0 12 18" aria-hidden="true">
-                <path d="M2.5 6.5 6 3l3.5 3.5M2.5 11.5 6 15l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
-              </svg>
-            </span>
-          </label>
-          <div class="cell" data-dj-reading hidden>
-            <span class="cell-name"><T k="shape.autoDjPreparing" /></span>
-            <span class="cell-value" data-dj-progress></span>
-          </div>
-        </div>
-        <p class="section-foot" id="songs-dj-foot"><T k="shape.autoDjDescription" /></p>
-      </section>
-    </div>
+    <ShapeForm />
+    <DjSheet />
   </div>
 </div>
 
@@ -483,8 +320,10 @@ const groups = [
     --edge-line: rgb(255 255 255 / 0.14);
     --spring: cubic-bezier(0.22, 1, 0.36, 1);
     --ios-curve: cubic-bezier(0.32, 0.72, 0, 1);
-    --phosphor-ink: var(--ink);
-    --phosphor-drop: drop-shadow(0 0 3.5px rgb(184 220 255 / 0.24));
+    --sheet-solid: #1a1a1a;
+    --segments: rgb(118 118 128 / 0.24);
+    --segment-thumb: rgb(217 217 225 / 0.333);
+    --tab-thumb: #636366;
   }
 
   .songs {
@@ -910,6 +749,7 @@ const groups = [
   }
 
   .songs,
+  .sheet,
   .songs-full {
     --squash-spring: linear(
       0, 0.063, 0.198, 0.352, 0.499, 0.626, 0.728, 0.808, 0.868, 0.911, 0.942, 0.963, 0.978,
@@ -1385,7 +1225,7 @@ const groups = [
 
   .sheet.is-open,
   .songs[data-narrow][data-sheet='songs'] .side {
-    transform: none;
+    transform: translateY(var(--pull, 0px));
     visibility: visible;
     transition: transform var(--dur-turn) var(--ease);
   }
@@ -1422,19 +1262,8 @@ const groups = [
       scale var(--dur-turn) var(--ease);
   }
 
-  .sheet.is-floating .grabber {
+  .sheet.is-floating :global(.grabber) {
     display: none;
-  }
-
-  /* A phone's sheet keeps finger-sized rows and thumbs. */
-  .songs[data-narrow] .cell {
-    min-height: 3.25rem;
-  }
-
-  .songs[data-narrow] .slider::-webkit-slider-thumb {
-    width: 2.3125rem;
-    height: 1.5rem;
-    margin-top: -0.59375rem;
   }
 
   /* The player under a sheet steps back, as iOS's does. */
@@ -1454,567 +1283,6 @@ const groups = [
   .songs[data-sheet] .foot-bar > *,
   .songs[data-sheet='shape']:not([data-narrow]) .side {
     opacity: 0.55;
-  }
-
-  /* iOS's SCROLL-EDGE header: at rest the bar has no ground; once what is
-     under it scrolls, it takes a ground and a hairline foot. It stands in
-     the sheet's flow, so the scrolling part — and its scrollbar — start
-     under it and end at the sheet's foot, inside its rounded edge. */
-  .bar {
-    position: relative;
-    z-index: 2;
-    flex: none;
-    display: grid;
-    grid-template-columns: 1.875rem 1fr 1.875rem;
-    align-items: center;
-    padding: 0.875rem 0.75rem 0.5rem;
-    transition:
-      background-color var(--dur-quick) linear,
-      box-shadow var(--dur-quick) linear;
-  }
-
-  [data-edge] > .bar {
-    background: var(--edge-bg);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    box-shadow: inset 0 -1px 0 var(--edge-line);
-  }
-
-  .grabber {
-    position: absolute;
-    top: 0.375rem;
-    left: 50%;
-    width: 2.25rem;
-    height: 0.3125rem;
-    margin-left: -1.125rem;
-    border-radius: 0.25rem;
-    background: rgb(255 255 255 / 0.3);
-  }
-
-  .bar-title {
-    grid-column: 2;
-    margin: 0;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    text-align: center;
-  }
-
-  .bar-title:focus {
-    outline: none;
-  }
-
-  /* iOS's close: a round button with an xmark. */
-  .close {
-    position: relative;
-    grid-column: 3;
-    display: grid;
-    place-items: center;
-    width: 1.875rem;
-    height: 1.875rem;
-    padding: 0;
-    border: 1px solid rgb(255 255 255 / 0.08);
-    border-radius: 50%;
-    background: rgb(255 255 255 / 0.1);
-    cursor: pointer;
-    transition: background-color var(--hover);
-  }
-
-  .close::before {
-    content: '';
-    position: absolute;
-    inset: -0.4375rem;
-  }
-
-  .close svg {
-    width: 0.9375rem;
-    height: 0.9375rem;
-  }
-
-
-  @media (hover: hover) {
-    .close:hover {
-      background: rgb(255 255 255 / 0.16);
-    }
-  }
-
-  /* ---------- the Shape sheet's form: grouped, inset ---------- */
-
-  .form {
-    flex: 1;
-    min-height: 0;
-    padding: 0.25rem 0.875rem 1rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-    scrollbar-width: thin;
-    scrollbar-color: rgb(255 255 255 / 0.18) transparent;
-  }
-
-  .section {
-    max-width: 30rem;
-    margin: 1.125rem auto 0;
-  }
-
-  .section:first-child {
-    margin-top: 0.5rem;
-  }
-
-  .section-head {
-    display: flex;
-    justify-content: space-between;
-    margin: 0 0 0.3125rem;
-    padding: 0 1.125rem;
-    font-size: 0.75rem;
-    font-weight: 400;
-    color: var(--muted);
-  }
-
-  .head-value {
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    transition: color var(--dur-quick) var(--ease);
-  }
-
-  .head-value.is-active {
-    color: var(--ink);
-  }
-
-  .head-value[hidden] {
-    display: none;
-  }
-
-  /* The app's grouped card (26, rows 52, content 20 in) at this sheet's
-     scale: its 15px type against the app's 17. */
-  .card,
-  .section > .picker {
-    border-radius: calc(1.4375rem * var(--corner-scale));
-    corner-shape: var(--corner-curve);
-    background: var(--cell-bg);
-    overflow: hidden;
-  }
-
-  /* One row alone is a capsule, as iOS draws it. */
-  .card:has(> .cell:only-child),
-  .section > .picker {
-    border-radius: 1.4375rem;
-    corner-shape: round;
-  }
-
-  .cell {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.625rem;
-    min-height: 2.875rem;
-    padding: 0.25rem 1.125rem;
-    font-size: 0.9375rem;
-  }
-
-  .cell + .cell::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 1.125rem;
-    right: 1.125rem;
-    height: 1px;
-    background: var(--separator);
-  }
-
-  .cell[hidden] {
-    display: none;
-  }
-
-  .cell-name {
-    flex: none;
-    white-space: nowrap;
-  }
-
-  .cell-value {
-    flex: 1;
-    min-width: 0;
-    max-width: 68%;
-    overflow: hidden;
-    color: var(--muted);
-    text-align: end;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .section-foot {
-    margin: 0.3125rem 0 0;
-    padding: 0 1.125rem;
-    font-size: 0.75rem;
-    line-height: 1.35;
-    color: var(--muted);
-  }
-
-  /* A MENU PICKER ROW — the app's Presets, Echo, Next Room and DJ Juan on
-     iOS: the name, then the value with its up-down chevrons. */
-  .picker {
-    cursor: pointer;
-    user-select: none;
-  }
-
-  /* ONE LINE IN EVERY LANGUAGE (Juan, 2026-10-29: "Ajustes
-     preestablecidos" wrapped in a third of the full player): the value
-     caps at 68% and truncates cleanly; the name keeps its space and gives
-     way with an ellipsis only when the column is very narrow. */
-  .picker .cell-name {
-    flex: 0 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .picker-value {
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: 68%;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    color: var(--accent);
-  }
-
-  .picker select {
-    -webkit-appearance: none;
-    appearance: none;
-    min-width: 0;
-    max-width: 11rem;
-    margin: 0;
-    padding: 0.25rem 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    font-size: 0.9375rem;
-    text-align: right;
-    text-align-last: right;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    cursor: pointer;
-  }
-
-  .picker select option {
-    background: var(--sheet-bg);
-    color: var(--ink);
-  }
-
-  .picker svg {
-    flex: none;
-    width: 0.625rem;
-    height: 0.9375rem;
-    pointer-events: none;
-  }
-
-  .picker:has(select:focus-visible) {
-    outline: 2px solid var(--focus);
-    outline-offset: -2px;
-  }
-
-  .picker select:focus-visible {
-    outline: none;
-  }
-
-  .picker-meta {
-    flex: none;
-    margin-right: 0.125rem;
-    color: var(--muted);
-    font-size: 0.8125rem;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .picker-meta[hidden] {
-    display: none;
-  }
-
-  /* Studio parameter scopes (Equalizer, Echo, Next Room) — standardized 38px
-     height, 1:1 with Sound Shaper Web (`Scopes.tsx`). */
-  .scope {
-    position: relative;
-    height: 2.375rem;
-    overflow: hidden;
-    border-bottom: 1px solid var(--separator);
-  }
-
-  .scope :global(svg) {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .scope :global(.scope-spectrum) {
-    fill: rgb(255 255 255 / 0.08);
-    stroke: rgb(255 255 255 / 0.17);
-    stroke-width: 0.75;
-  }
-
-  .scope :global(.scope-grid) {
-    stroke: var(--separator);
-    stroke-width: 0.75;
-    stroke-dasharray: 1.5 2;
-  }
-
-  .scope :global(.scope-zero) {
-    stroke: var(--separator);
-    stroke-width: 0.9;
-  }
-
-  .scope :global(.scope-fill-edge) {
-    stop-color: var(--phosphor-ink);
-    stop-opacity: 0.14;
-  }
-
-  .scope :global(.scope-fill-mid) {
-    stop-color: var(--phosphor-ink);
-    stop-opacity: 0.015;
-  }
-
-  .scope :global(.scope-area) {
-    opacity: 0.24;
-    transition: opacity var(--dur-settle) var(--ios-curve);
-  }
-
-  .scope.is-active :global(.scope-area) {
-    opacity: 0.56;
-  }
-
-  .scope.is-playing :global(.scope-area) {
-    opacity: 0.52;
-    transition-duration: var(--dur-turn);
-  }
-
-  .scope.is-live :global(.scope-area) {
-    opacity: 1;
-    transition-duration: var(--dur-turn);
-  }
-
-  .scope :global(.scope-line) {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 1.45;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    opacity: 0.36;
-    transition:
-      opacity var(--dur-settle) var(--ios-curve),
-      filter var(--dur-settle) var(--ios-curve);
-  }
-
-  .scope.is-active :global(.scope-line) {
-    opacity: 0.68;
-  }
-
-  .scope.is-playing :global(.scope-line) {
-    opacity: 0.72;
-    transition-duration: var(--dur-turn);
-  }
-
-  .scope.is-live :global(.scope-line) {
-    opacity: 1;
-    filter: var(--phosphor-drop);
-    transition-duration: var(--dur-turn);
-  }
-
-  .scope :global(.scope-node) {
-    fill: var(--muted);
-    opacity: 0.65;
-    transition:
-      fill var(--dur-settle) var(--ios-curve),
-      opacity var(--dur-settle) var(--ios-curve),
-      filter var(--dur-settle) var(--ios-curve);
-  }
-
-  .scope.is-playing :global(.scope-node) {
-    opacity: 0.9;
-  }
-
-  .scope :global(.scope-node.is-active) {
-    fill: var(--ink);
-    opacity: 0.85;
-  }
-
-  .scope.is-live :global(.scope-node.is-active) {
-    fill: var(--ink);
-    opacity: 1;
-    filter: var(--phosphor-drop);
-    transition-duration: var(--dur-quick);
-  }
-
-  .scope[data-ink-state='drawing'] :global(.scope-line) {
-    stroke-dasharray: 1.04;
-    stroke-dashoffset: 1.04;
-    animation: scope-ink-draw 560ms cubic-bezier(0.22, 0.88, 0.32, 1) both;
-  }
-
-  .scope[data-ink-state='drawing'] :global(.scope-area) {
-    animation: scope-wash-reveal 560ms 90ms cubic-bezier(0.22, 0.88, 0.32, 1) both;
-  }
-
-  .scope[data-ink-state='drawing'] :global(.scope-node) {
-    animation: scope-node-in 360ms calc(140ms + var(--node-i, 0) * 45ms) var(--ios-curve) both;
-  }
-
-  @keyframes scope-ink-draw {
-    0% {
-      stroke-dashoffset: 1.04;
-      opacity: 0;
-    }
-    8% {
-      opacity: 0.85;
-    }
-    100% {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes scope-wash-reveal {
-    0% {
-      clip-path: inset(0 100% 0 0);
-      opacity: 0;
-    }
-    20% {
-      opacity: 0.65;
-    }
-    100% {
-      clip-path: inset(0 0% 0 0%);
-    }
-  }
-
-  @keyframes scope-node-in {
-    from {
-      opacity: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .scope :global(.scope-area),
-    .scope :global(.scope-line),
-    .scope :global(.scope-node) {
-      transition: none;
-      animation: none;
-    }
-  }
-
-  .band {
-    display: grid;
-    grid-template-columns: 1.75rem 1fr 1.75rem;
-    gap: 0.625rem;
-  }
-
-  .band-hz,
-  .band-db {
-    font-size: 0.75rem;
-    color: var(--muted);
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .band-db {
-    text-align: right;
-    transition: color var(--dur-quick) var(--ease);
-  }
-
-  .band-db.is-active {
-    color: var(--ink);
-  }
-
-  /* iOS's slider: a thin track, the played part filled, a big white
-     thumb with its soft shadow — monochrome, as the app tints it. */
-  .slider {
-    --p: 50%;
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    height: 1.75rem;
-    margin: 0;
-    background: none;
-    cursor: pointer;
-    touch-action: pan-y;
-  }
-
-  .slider::-webkit-slider-runnable-track {
-    height: 0.3125rem;
-    border-radius: 999px;
-    background: linear-gradient(to right, var(--ink) var(--p), var(--track) var(--p));
-  }
-
-  .slider::-moz-range-track {
-    height: 0.3125rem;
-    border-radius: 999px;
-    background: linear-gradient(to right, var(--ink) var(--p), var(--track) var(--p));
-  }
-
-  .slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 2.125rem;
-    height: 1.375rem;
-    margin-top: -0.53125rem;
-    border: 0;
-    border-radius: 999px;
-    background: #fff;
-    box-shadow:
-      0 0.1875rem 0.5rem rgb(0 0 0 / 0.25),
-      0 0.1875rem 0.0625rem rgb(0 0 0 / 0.1),
-      0 0 0 0.03rem rgb(0 0 0 / 0.04);
-  }
-
-  .slider::-moz-range-thumb {
-    width: 2.125rem;
-    height: 1.375rem;
-    border: 0;
-    border-radius: 999px;
-    background: #fff;
-    box-shadow: 0 0.1875rem 0.5rem rgb(0 0 0 / 0.25);
-  }
-
-  .slider:focus-visible {
-    outline-offset: 2px;
-    border-radius: 0.5rem;
-  }
-
-  /* iOS's switch, systemGreen when on — the app's own — at the sheet's
-     smaller scale. */
-  .switch {
-    position: relative;
-    flex: none;
-    width: 3.375rem;
-    height: 1.5rem;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: rgb(120 120 128 / 0.32);
-    cursor: pointer;
-    transition: background-color var(--dur-quick) var(--ease);
-  }
-
-  .switch[aria-checked='true'] {
-    background: var(--switch-on);
-  }
-
-  .knob {
-    position: absolute;
-    top: 0.125rem;
-    left: 0.125rem;
-    width: 2rem;
-    height: 1.25rem;
-    border-radius: 999px;
-    background: #fff;
-    box-shadow:
-      0 0.1875rem 0.5rem rgb(0 0 0 / 0.15),
-      0 0.1875rem 0.0625rem rgb(0 0 0 / 0.06);
-    transition: translate var(--dur-quick) var(--ease);
-  }
-
-  .switch[aria-checked='true'] .knob {
-    translate: 1.125rem 0;
   }
 
   /* ---------- a phone's upright screen ---------- */
@@ -2203,28 +1471,22 @@ const groups = [
      squashes them as a mouse does. */
   .dock-cell,
   .row,
-  .picker,
-  .close,
   .expand,
   .full-open,
-  .full-close,
-  .switch {
+  .full-close {
     transition-property: scale, opacity, background-color, border-color;
     transition-duration: 320ms, 320ms, var(--dur-micro), var(--dur-micro);
     transition-timing-function: var(--squash-spring), var(--squash-spring), var(--ease), var(--ease);
   }
 
   .dock-cell.is-pressed,
-  .row.is-pressed,
-  .picker.is-pressed {
+  .row.is-pressed {
     scale: 0.96;
   }
 
-  .close.is-pressed,
   .expand.is-pressed,
   .full-open.is-pressed,
-  .full-close.is-pressed,
-  .switch.is-pressed {
+  .full-close.is-pressed {
     scale: 0.86;
     opacity: 0.55;
   }
@@ -2232,12 +1494,9 @@ const groups = [
   @media (prefers-reduced-motion: reduce) {
     .dock-cell.is-pressed,
     .row.is-pressed,
-    .picker.is-pressed,
-    .close.is-pressed,
     .expand.is-pressed,
     .full-open.is-pressed,
-    .full-close.is-pressed,
-    .switch.is-pressed {
+    .full-close.is-pressed {
       scale: 1;
     }
   }
@@ -2554,7 +1813,8 @@ const groups = [
     bottom: var(--lift-bottom, 0);
   }
 
-  .songs[data-full][data-narrow] .form,
+  .songs[data-full][data-narrow] :global(.form),
+  .songs[data-full][data-narrow] :global(.dj),
   .songs[data-full][data-narrow] .list {
     padding-bottom: calc(2rem + env(safe-area-inset-bottom));
   }
@@ -2598,8 +1858,11 @@ const groups = [
     display: grid;
   }
 
-  .songs[data-full]:not([data-narrow]) .bar .grabber,
-  .songs[data-full]:not([data-narrow]) .bar .close,
+  .songs[data-full]:not([data-narrow]) :global(.sheet > .bar .grabber),
+  .songs[data-full]:not([data-narrow]) .side .grabber,
+  .songs[data-full]:not([data-narrow]) :global(.dj-sheet .grabber),
+  .songs[data-full]:not([data-narrow]) :global(.sheet > .bar .close),
+  .songs[data-full]:not([data-narrow]) .side .close,
   .songs[data-full]:not([data-narrow]) .dock {
     display: none;
   }
@@ -2658,12 +1921,139 @@ const groups = [
   }
 </style>
 
+<!-- The sheets' bars, global: DJ Juan's is another component's. -->
+<style is:global>
+  /* iOS's SCROLL-EDGE header: at rest the bar has no ground; once what is
+     under it scrolls, it takes a ground and a hairline foot. It stands in
+     the sheet's flow, so the scrolling part — and its scrollbar — start
+     under it and end at the sheet's foot, inside its rounded edge. */
+  :is(.sheet, .side) .bar {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    display: grid;
+    grid-template-columns: 1.875rem 1fr 1.875rem;
+    align-items: center;
+    padding: 0.875rem 0.75rem 0.5rem;
+    transition:
+      background-color var(--dur-quick) linear,
+      box-shadow var(--dur-quick) linear;
+  }
+
+  :is(.sheet, .side)[data-edge] > .bar {
+    background: var(--edge-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: inset 0 -1px 0 var(--edge-line);
+  }
+
+  :is(.sheet, .side) .grabber {
+    position: absolute;
+    top: 0.375rem;
+    left: 50%;
+    width: 2.25rem;
+    height: 0.3125rem;
+    margin-left: -1.125rem;
+    border-radius: 0.25rem;
+    background: rgb(255 255 255 / 0.3);
+  }
+
+  :is(.sheet, .side) .bar-title {
+    grid-column: 2;
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  :is(.sheet, .side) .bar-title:focus {
+    outline: none;
+  }
+
+  /* iOS's close: a round button with an xmark. */
+  :is(.sheet, .side) .close {
+    position: relative;
+    grid-column: 3;
+    display: grid;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.1);
+    cursor: pointer;
+    transition:
+      scale 320ms var(--squash-spring),
+      opacity 320ms var(--squash-spring),
+      background-color var(--hover);
+  }
+
+  :is(.sheet, .side) .close::before {
+    content: '';
+    position: absolute;
+    inset: -0.4375rem;
+  }
+
+  :is(.sheet, .side) .close svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+
+
+  @media (hover: hover) {
+    :is(.sheet, .side) .close:hover {
+      background: rgb(255 255 255 / 0.16);
+    }
+  }
+
+  :is(.sheet, .side) .close.is-pressed {
+    scale: 0.86;
+    opacity: 0.55;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.sheet, .side) .close.is-pressed {
+      scale: 1;
+    }
+  }
+
+  .sheet .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .sheet button {
+    color: inherit;
+  }
+</style>
+
 <script>
-  import { createShaper, presetOf, PRESETS, rateToStop, stopToRate, type Level } from '../lib/shaper';
-  import { echoTapDb, eqExtremeDb, formatSignedDb, mountShapeScopes, nextRoom1kDb } from '../lib/scopes';
   import { meantToClose } from '../lib/dismiss';
-  import { createAutoDj, type DjStatus } from '../lib/autoDj/director';
-  import { isAutoDjMode, type DjFocus } from '../lib/autoDj/plan';
+  import { djSheet } from '../lib/songs/djSheet';
+  import { shapeForm } from '../lib/songs/shapeForm';
+  import { prefersReducedMotion } from '../sound-shaper/web/analyser';
+  import { autoDjState, directWhileOn, subscribeAutoDj } from '../sound-shaper/web/djDesk';
+  import { setWords, t } from '../sound-shaper/web/i18n';
+  import {
+    next,
+    pause,
+    playerState,
+    playSound,
+    previous,
+    seek as seekTo,
+    setUpPlayer,
+    subscribePlayer,
+    toggle,
+  } from '../sound-shaper/web/player';
+  import { fitStyles } from '../sound-shaper/web/style';
+  import { pullSheet } from '../sound-shaper/web/ui/sheetPull';
+  import { shapeSummary } from '../sound-shaper/web/ui/shapeWords';
 
   type Item = {
     id: string;
@@ -2676,10 +2066,9 @@ const groups = [
     thumb?: string;
   };
 
-  for (const root of document.querySelectorAll<HTMLElement>('[data-songs]')) {
+  const root = document.querySelector<HTMLElement>('[data-songs]');
+  if (root) {
     const items: Item[] = JSON.parse(root.dataset.items!);
-    const audio = root.querySelector<HTMLAudioElement>('[data-audio]')!;
-    const shaper = createShaper(audio);
     // The Shape sheet may be lifted out to the page (see `place`): what is
     // looked up is looked for in the player, then in the sheet.
     const sheet = root.querySelector<HTMLElement>('[data-sheet]')!;
@@ -2689,34 +2078,18 @@ const groups = [
     const play = $<HTMLButtonElement>('[data-play]');
     const side = $('[data-side]');
     const openers = [...root.querySelectorAll<HTMLButtonElement>('[data-open]')];
-    const bandInputs = [...root.querySelectorAll<HTMLInputElement>('[data-band]')];
-    const presetSelect = $<HTMLSelectElement>('[data-preset]');
-    const rateInput = $<HTMLInputElement>('[data-rate]');
-    const pitch = $<HTMLButtonElement>('[data-pitch]');
-    const levelSelects = [...sheet.querySelectorAll<HTMLSelectElement>('[data-level]')];
-    const djSelect = $<HTMLSelectElement>('[data-dj-mode]');
-    const form = sheet.querySelector<HTMLElement>('.form')!;
     const card = root.closest<HTMLElement>('.deck-card');
     let at = 0;
-    let loaded = -1;
     let seeking = false;
 
-    // ----- the words, in the language showing -----
-    const lang = () => document.documentElement.dataset.lang || 'en';
-    const word = (k: string) =>
-      root.querySelector(`[data-k="${k}"] [lang="${lang()}"]`)?.textContent ??
-      root.querySelector(`[data-k="${k}"] [lang="en"]`)?.textContent ??
-      '';
-
     const clock = (s: number) => {
-      const t = Math.max(0, Math.floor(s || 0));
-      return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+      const whole = Math.max(0, Math.floor(s || 0));
+      return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
     };
     const fill = (input: HTMLInputElement) => {
       const p = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min));
       input.style.setProperty('--p', `${(p * 100).toFixed(2)}%`);
     };
-    const rateText = (rate: number) => `${new Intl.NumberFormat(lang()).format(rate)}×`;
 
     // ----- narrow: a phone's upright screen -----
     new ResizeObserver(([e]) => {
@@ -2770,14 +2143,20 @@ const groups = [
     // `data-scene`).
 
     // ----- now playing -----
-    const progress = (now: number, total: number) => {
-      if (!seeking) seek.value = String(total ? Math.round((now / total) * 1000) : 0);
-      fill(seek);
-      $('[data-now-at]').textContent = clock(now);
-      $('[data-now-total]').textContent = clock(total);
-      seek.setAttribute('aria-valuetext', `${clock(now)} / ${clock(total)}`);
+    const progress = () => {
+      const { duration, position } = playerState();
+      if (!seeking) {
+        seek.value = String(duration ? Math.round((position / duration) * 1000) : 0);
+        fill(seek);
+      }
+      const [now, total] = [clock(position), clock(duration)];
+      const at = $('[data-now-at]');
+      // Every frame comes here; the words change once a second.
+      if (seeking || (at.textContent === now && $('[data-now-total]').textContent === total)) return;
+      at.textContent = now;
+      $('[data-now-total]').textContent = total;
+      seek.setAttribute('aria-valuetext', `${now} / ${total}`);
     };
-    const length = () => (Number.isFinite(audio.duration) ? audio.duration : items[at].seconds);
 
     const show = (i: number) => {
       at = i;
@@ -2787,70 +2166,32 @@ const groups = [
       paintCover();
       if (card && s.scene) card.dataset.scene = s.scene;
       rows.forEach((r, n) => (n === i ? r.setAttribute('aria-current', 'true') : r.removeAttribute('aria-current')));
-      progress(0, s.seconds);
+      // He cuts from song to song: the list goes with him, under the sheet.
+      const { mode, on } = autoDjState();
+      if (on && mode === 'all') scrollToSongRow(i);
     };
 
-    const session = () => {
-      if (!('mediaSession' in navigator)) return;
-      const s = items[at];
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: s.title,
+    setUpPlayer(
+      items.map(s => ({
+        id: s.id,
+        name: s.title,
         artist: s.artist,
-        album: 'Sound Shaper',
-        artwork: s.cover ? [{ src: s.cover, sizes: '720x720', type: 'image/webp' }] : [],
-      });
-      navigator.mediaSession.setActionHandler('play', () => start());
-      navigator.mediaSession.setActionHandler('pause', () => audio.pause());
-      navigator.mediaSession.setActionHandler('previoustrack', () => go(at - 1));
-      navigator.mediaSession.setActionHandler('nexttrack', () => go(at + 1));
-    };
-
-    const load = () => {
-      if (loaded === at) return;
-      audio.src = items[at].src;
-      loaded = at;
-    };
-
-    const start = () => {
-      shaper.wake();
-      load();
-      shaper.reapplyRate();
+        audioUrl: s.src,
+        seconds: s.seconds,
+        cover: s.cover,
+      })),
       // The narrator steps aside (director.ts): one voice at a time.
-      document.dispatchEvent(new CustomEvent('media:solo', { detail: root }));
-      audio.play().catch(() => {});
-      session();
-    };
-
-    const go = (i: number, autoplay = true) => {
-      const n = (i + items.length) % items.length;
-      const was = !audio.paused || autoplay;
-      show(n);
-      if (loaded !== n) {
-        audio.pause();
-        audio.removeAttribute('src');
-        audio.load();
-        loaded = -1;
-      }
-      if (was) start();
-    };
-
-    play.addEventListener('click', () => (audio.paused ? start() : audio.pause()));
-    root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(b =>
-      b.addEventListener('click', () => {
-        // Back restarts a song past its first seconds, the way players do.
-        if (b.dataset.step === '-1' && audio.currentTime > 3) {
-          audio.currentTime = 0;
-          return;
-        }
-        go(at + Number(b.dataset.step), !audio.paused);
-      }),
+      () => document.dispatchEvent(new CustomEvent('media:solo', { detail: root })),
     );
+    const { queue } = playerState();
+
+    play.addEventListener('click', () => void toggle());
+    root
+      .querySelectorAll<HTMLButtonElement>('[data-step]')
+      .forEach(b => b.addEventListener('click', () => (b.dataset.step === '-1' ? previous() : next())));
     rows.forEach((r, i) =>
       r.addEventListener('click', () => {
-        if (i === at && loaded === i) {
-          if (audio.paused) start();
-          else audio.pause();
-        } else go(i);
+        void playSound(queue[i]);
         // On a phone the list is a sheet: a song chosen, it goes.
         if (root.hasAttribute('data-narrow') && root.dataset.sheet === 'songs') setSheet(null);
       }),
@@ -2858,12 +2199,10 @@ const groups = [
 
     // The play button's name follows what it does next.
     const paint = () => {
-      const on = !audio.paused;
-      root.toggleAttribute('data-playing', on);
-      $('[data-play-name]').textContent = word(on ? 'songs.pause' : 'songs.play');
+      const { playing } = playerState();
+      root.toggleAttribute('data-playing', playing);
+      $('[data-play-name]').textContent = t(playing ? 'songs.pause' : 'songs.play');
     };
-    audio.addEventListener('play', paint);
-    audio.addEventListener('pause', paint);
 
     // THE TRANSPORT RESTS WHILE A SONG PLAYS, as a video player's does:
     // shown on a pointer move over the cover, a tap or focus, gone again
@@ -2875,9 +2214,9 @@ const groups = [
     const reveal = () => {
       root.removeAttribute('data-idle');
       clearTimeout(rest);
-      if (!audio.paused)
+      if (playerState().playing)
         rest = window.setTimeout(() => {
-          if (!audio.paused && !transport.querySelector(':focus-visible')) root.setAttribute('data-idle', '');
+          if (playerState().playing && !transport.querySelector(':focus-visible')) root.setAttribute('data-idle', '');
         }, REST_MS);
     };
     now.addEventListener('pointermove', e => {
@@ -2885,14 +2224,11 @@ const groups = [
     });
     now.addEventListener('pointerdown', reveal);
     now.addEventListener('pointerleave', e => {
-      if (e.pointerType === 'mouse' && !audio.paused && !transport.querySelector(':focus-visible'))
+      if (e.pointerType === 'mouse' && playerState().playing && !transport.querySelector(':focus-visible'))
         root.setAttribute('data-idle', '');
     });
     transport.addEventListener('focusin', reveal);
     transport.addEventListener('focusout', reveal);
-    audio.addEventListener('play', reveal);
-    audio.addEventListener('pause', reveal);
-    audio.addEventListener('ended', () => go(at + 1));
 
     // THE FLOW'S CLOCK (Sound Shaper's useFlow): one phase advances by
     // real time × playback speed while the song plays and stops on pause,
@@ -2907,7 +2243,7 @@ const groups = [
     const flowTick = (last: number) => (now: number) => {
       const dt = now - last;
       // A long gap is a hidden tab coming back, not music played.
-      if (dt < 100) flowPhase += (dt / 1000) * audio.playbackRate;
+      if (dt < 100) flowPhase += (dt / 1000) * playerState().rate;
       for (const turner of turners) {
         const layer = FLOW[Number(turner.dataset.flow)];
         const turn = ((flowPhase / layer.periodS) * 360 * layer.direction) % 360;
@@ -2917,39 +2253,22 @@ const groups = [
     };
     const flow = () => {
       cancelAnimationFrame(flowFrame);
-      if (
-        document.hidden ||
-        audio.paused ||
-        matchMedia('(prefers-reduced-motion: reduce)').matches
-      )
-        return;
+      if (document.hidden || !playerState().playing || prefersReducedMotion()) return;
+      // ONE THING MOVES AT A TIME: under DJ Juan's lit pads the colours hold
+      // still. Both at once left WebKit 5 frames a second (measured 2026-12-15).
+      if (dj.isOpen()) return;
       flowFrame = requestAnimationFrame(flowTick(performance.now()));
     };
-    audio.addEventListener('play', flow);
-    audio.addEventListener('pause', flow);
     document.addEventListener('visibilitychange', flow);
-    audio.addEventListener('timeupdate', () => progress(audio.currentTime, length()));
-    audio.addEventListener('loadedmetadata', () => {
-      shaper.reapplyRate();
-      progress(audio.currentTime, length());
-    });
 
     seek.addEventListener('input', () => {
       seeking = true;
-      const total = length();
-      const to = (Number(seek.value) / 1000) * total;
       fill(seek);
-      $('[data-now-at]').textContent = clock(to);
+      $('[data-now-at]').textContent = clock((Number(seek.value) / 1000) * playerState().duration);
     });
     seek.addEventListener('change', () => {
       seeking = false;
-      const to = (Number(seek.value) / 1000) * length();
-      if (loaded !== at) {
-        // Seeking a song not yet loaded loads it there, still paused.
-        shaper.wake();
-        load();
-        audio.addEventListener('loadedmetadata', () => (audio.currentTime = to), { once: true });
-      } else audio.currentTime = to;
+      seekTo((Number(seek.value) / 1000) * playerState().duration);
     });
 
     // ----- the sheets -----
@@ -2988,10 +2307,9 @@ const groups = [
       const r = screen.getBoundingClientRect();
       const m = 16;
       const w = Math.min(r.width, 26 * 16);
-      // As tall as the form, and never shorter than a little past the card.
-      sheet.style.height = 'auto';
-      sheet.style.width = `${w}px`;
-      const h = Math.min(innerHeight - 2 * m, Math.max(sheet.scrollHeight, r.height * 1.15));
+      // The Equalizer's tab whole, and one height for every other tab and for
+      // DJ Juan: nothing in it moves the sheet.
+      const h = Math.min(innerHeight - 2 * m, Math.max(53 * 16, r.height * 1.15));
       const top = Math.min(Math.max(r.top + r.height / 2 - h / 2, m), innerHeight - m - h);
       Object.assign(sheet.style, {
         top: `${top}px`,
@@ -3033,34 +2351,110 @@ const groups = [
       if (!sheet.contains(t) && !openers.some(o => o.contains(t))) setSheet(null);
     });
     sheet.addEventListener('keydown', e => {
-      if (e.key.startsWith('Arrow') && (e.target as HTMLElement).matches('input, select')) e.stopPropagation();
+      // The deck turns on arrow keys; in here they are the controls'.
+      if (e.key.startsWith('Arrow')) e.stopPropagation();
+      if (e.key === 'Escape' && sheet.contains(dj.root) && dj.isOpen()) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeDj();
+        return;
+      }
       // Seated as a column, Esc is the full player's.
       if (e.key !== 'Escape' || !root.dataset.sheet) return;
       e.stopPropagation();
       setSheet(null);
     });
 
-    // ----- the Shape sheet -----
-    const scopes = mountShapeScopes({
-      eqHost: sheet.querySelector<HTMLElement>('[data-scope="eq"]')!,
-      echoHost: sheet.querySelector<HTMLElement>('[data-scope="echo"]')!,
-      roomHost: sheet.querySelector<HTMLElement>('[data-scope="nextRoom"]')!,
-      getAnalyser: () => shaper.analyser(),
-      isPlaying: () => !audio.paused,
-      isVisible: () => wide() || root.dataset.sheet === 'shape',
-    });
-    audio.addEventListener('play', () => scopes.notifyPlayback());
-    audio.addEventListener('pause', () => scopes.notifyPlayback());
+    // ----- the Shape sheet, and DJ Juan's over it -----
+    const form = shapeForm(sheet.querySelector<HTMLElement>('[data-shape-form]')!);
+    const dj = (() => {
+      const root = sheet.querySelector<HTMLElement>('[data-dj-sheet]')!;
+      const inside = djSheet(root, () => closeDj());
+      let leaving = 0;
+      return {
+        root,
+        words: inside.words,
+        isOpen: () => root.classList.contains('is-open'),
+        set: (open: boolean) => {
+          clearTimeout(leaving);
+          if (open) inside.open();
+          // The pads go once it has gone down.
+          else leaving = window.setTimeout(inside.close, prefersReducedMotion() ? 0 : 340);
+          root.classList.toggle('is-open', open);
+          root.inert = !open;
+          for (const under of sheet.querySelectorAll<HTMLElement>(':scope > .bar, :scope > .form')) under.inert = open;
+          drawn();
+          flow();
+        },
+      };
+    })();
+    const djRow = sheet.querySelector<HTMLButtonElement>('[data-open-dj]')!;
+    const openDj = () => {
+      dj.set(true);
+      sheet.querySelector<HTMLElement>('#dj-title')!.focus({ preventScroll: true });
+    };
+    /** He plays on; Shape is what is left. */
+    const closeDj = () => {
+      if (!dj.isOpen()) return;
+      dj.set(false);
+      djRow.focus({ preventScroll: true });
+    };
+    djRow.addEventListener('click', openDj);
+    /** The form draws only while it is in front of somebody. */
+    function drawn() {
+      form.show((wide() || root!.dataset.sheet === 'shape') && !dj.isOpen());
+    }
+
+    // A PHONE'S SHEETS GO DOWN WITH A FINGER, by their bar, as the app's do;
+    // DJ Juan's by his pads too (sound-shaper/web/ui/padHand).
+    for (const bar of [...root.querySelectorAll<HTMLElement>('[data-pull-bar]')]) {
+      const host = bar.parentElement!;
+      const isDj = host === dj.root;
+      let from: { x: number; y: number; ms: number } | null = null;
+      let pull: ReturnType<typeof pullSheet> | null = null;
+      bar.addEventListener(
+        'touchstart',
+        e => {
+          const [touch] = e.touches;
+          from = e.touches.length === 1 && root.hasAttribute('data-narrow') ? { x: touch.clientX, y: touch.clientY, ms: performance.now() } : null;
+        },
+        { passive: true },
+      );
+      bar.addEventListener(
+        'touchmove',
+        e => {
+          if (!from) return;
+          const down = e.touches[0].clientY - from.y;
+          if (!pull && down > 8) pull = pullSheet(host, () => (isDj ? closeDj() : setSheet(null)), { sinceMs: from.ms, already: 8 });
+          if (!pull) return;
+          e.preventDefault();
+          pull.move(down - 8);
+        },
+        { passive: false },
+      );
+      const drop = (done: boolean) => {
+        if (done) pull?.end();
+        else pull?.cancel();
+        from = null;
+        pull = null;
+      };
+      bar.addEventListener('touchend', () => drop(true));
+      bar.addEventListener('touchcancel', () => drop(false));
+    }
 
     const setSheet = (name: Sheet) => {
       if (name) root.dataset.sheet = name;
       else delete root.dataset.sheet;
       showShape(name === 'shape');
       sync(name);
-      requestAnimationFrame(() => scopes.notifyVisibility());
+      // Shape opens on Shape, whatever was over it last.
+      if (name !== 'shape' && dj.isOpen()) dj.set(false);
+      drawn();
       if (name) {
         opener = openers.find(o => o.dataset.open === name) ?? null;
-        $(name === 'shape' ? '#shape-title' : '#songs-list-name').focus({ preventScroll: true });
+        // It is hidden until the frame it opens on, and nothing hidden takes focus.
+        const title = $(name === 'shape' ? '#shape-title' : '#songs-list-name');
+        requestAnimationFrame(() => requestAnimationFrame(() => title.focus({ preventScroll: true })));
       } else opener?.focus({ preventScroll: true });
     };
     openers.forEach(o => o.addEventListener('click', () => setSheet(o.dataset.open as 'shape' | 'songs')));
@@ -3083,10 +2477,10 @@ const groups = [
         sheet.classList.remove('is-floating', 'is-open');
         sheet.removeAttribute('style');
         frame.append(sheet);
-        requestAnimationFrame(() => scopes.notifyVisibility());
+        drawn();
       } else if (sheet.parentElement === frame) {
         root.append(sheet);
-        requestAnimationFrame(() => scopes.notifyVisibility());
+        dj.set(false);
       }
     };
     // A phone turned sideways can widen it: the list's part is resettled.
@@ -3095,284 +2489,53 @@ const groups = [
       sync((root.dataset.sheet as Sheet) ?? null);
     }).observe(root);
 
-    const presetRow = $<HTMLElement>('[data-preset-row]');
-    const eqDbEl = $<HTMLElement>('[data-eq-db]');
-    const rateLabelEl = $<HTMLElement>('[data-rate-label]');
-
-    const summary = () => {
-      const { gains, rate, keepPitch, echo, nextRoom } = shaper.shape;
-      const preset = presetOf(gains);
-      // While Auto DJ mixes, the shape is its: the summary says who.
-      if (dj.isOn()) {
-        $('[data-shape-summary]').textContent = word('shape.autoDj');
-        return;
-      }
-      $('[data-shape-summary]').textContent =
-        [
-          preset === 'flat' ? null : word(preset ? `eq.presets.${preset}` : 'shape.custom'),
-          rate === 1 ? null : rateText(rate),
-          rate === 1 || keepPitch ? null : word('shape.pitchOff'),
-          echo === 'off' ? null : word('shape.echo'),
-          nextRoom === 'off' ? null : word('shape.nextRoom'),
-        ]
-          .filter(Boolean)
-          .join(' · ') || word('shape.none');
-    };
-
-    // A `<select>` collapses to its widest `<option>`, not the one showing.
-    // The options hold only the chosen one's words while it rests, and all of
-    // them the moment it is opened.
-    const sizeSelect = (s: HTMLSelectElement) => {
-      const label = (o: HTMLOptionElement) => word(o.dataset.k!);
-      for (const o of s.options) o.textContent = o.value === s.value ? label(o) : '';
-    };
-    const fillSelect = (s: HTMLSelectElement) => {
-      for (const o of s.options) o.textContent = word(o.dataset.k!);
-    };
-    for (const s of [presetSelect, ...levelSelects, djSelect]) {
-      s.addEventListener('pointerdown', () => fillSelect(s));
-      s.addEventListener('focus', () => fillSelect(s));
-      s.addEventListener('blur', () => sizeSelect(s));
-    }
-
-    const showGains = () => {
-      const gains = shaper.shape.gains;
-      bandInputs.forEach((input, i) => {
-        input.value = String(gains[i]);
-        fill(input);
-        const db = gains[i] > 0 ? `+${gains[i]}` : `${gains[i]}`;
-        const bandDb = $(`[data-band-db="${i}"]`);
-        bandDb.textContent = db;
-        bandDb.classList.toggle('is-active', gains[i] !== 0);
-        input.setAttribute('aria-valuetext', `${db} dB`);
-      });
-      const eqActive = gains.some(g => g !== 0);
-      eqDbEl.hidden = !eqActive;
-      eqDbEl.classList.toggle('is-active', eqActive);
-      if (eqActive) eqDbEl.textContent = formatSignedDb(eqExtremeDb(gains), lang());
-      const preset = presetOf(gains);
-      presetRow.classList.toggle('is-active', preset !== 'flat');
-      const custom = presetSelect.querySelector<HTMLOptionElement>('option[value="custom"]')!;
-      custom.hidden = preset !== null;
-      presetSelect.value = preset ?? 'custom';
-      sizeSelect(presetSelect);
-      scopes.update(shaper.shape);
-      summary();
-    };
-    presetSelect.addEventListener('change', () => {
-      const p = PRESETS.find(x => x.id === presetSelect.value);
-      if (!p) return;
-      dj.byHand();
-      shaper.set({ gains: [...p.gains] });
-      showGains();
-    });
-    bandInputs.forEach((input, i) =>
-      input.addEventListener('input', () => {
-        dj.byHand();
-        const gains = shaper.shape.gains.slice();
-        gains[i] = Math.round(Number(input.value));
-        shaper.set({ gains });
-        showGains();
-      }),
-    );
-
-    const showRate = () => {
-      const label = rateText(shaper.shape.rate);
-      rateLabelEl.textContent = label;
-      rateLabelEl.classList.toggle('is-active', shaper.shape.rate !== 1);
-      rateInput.setAttribute('aria-valuetext', label);
-      fill(rateInput);
-      summary();
-    };
-    rateInput.addEventListener('input', () => {
-      dj.byHand();
-      shaper.set({ rate: stopToRate(Number(rateInput.value)) });
-      // The playing mark keeps time with the speed, as the app's does.
-      root.style.setProperty('--tempo', String(shaper.shape.rate));
-      showRate();
-    });
-    pitch.addEventListener('click', () => {
-      const on = pitch.getAttribute('aria-checked') !== 'true';
-      dj.byHand();
-      pitch.setAttribute('aria-checked', String(on));
-      shaper.set({ keepPitch: on });
-      summary();
-    });
-    const showLevels = () => {
-      for (const s of levelSelects) {
-        const fx = s.dataset.level as 'echo' | 'nextRoom';
-        const level = shaper.shape[fx];
-        s.value = level;
-        sizeSelect(s);
-        const rowEl = $(`[data-level-row="${fx}"]`);
-        const metaEl = $(`[data-level-db="${fx}"]`);
-        const active = level !== 'off';
-        rowEl.classList.toggle('is-active', active);
-        metaEl.hidden = !active;
-        if (active) {
-          const db = fx === 'echo' ? echoTapDb(level) : nextRoom1kDb(level);
-          metaEl.textContent = formatSignedDb(db, lang());
-        }
-      }
-      scopes.update(shaper.shape);
-    };
-    for (const s of levelSelects) {
-      s.addEventListener('change', () => {
-        const fx = s.dataset.level as 'echo' | 'nextRoom';
-        dj.byHand();
-        shaper.set({ [fx]: s.value as Level });
-        showLevels();
-        summary();
-      });
-    }
-
-    // ----- Auto DJ (lib/autoDj/director) -----
-    // A control moved by hand stops it and the move stands; its own menu
-    // picker Off gives the listener's shape back. Nothing is fetched until on.
+    // ----- what changes as it plays -----
     const listEl = $('[data-list]');
-    const djReading = $('[data-dj-reading]');
-    const PROGRESS_DELAY_MS = 400;
-    let djStatus: DjStatus = { on: false, mode: 'off', focus: null, ready: 0, total: 0 };
-    let lastScrolledFocus: DjFocus | null = null;
-    let lastDjScrolledAt = -1;
-    let readingTimer = 0;
-
-    // In DJ Juan "All Songs" mode, smoothly scroll the songs list to the
-    // active song row whenever the DJ switches tracks (without closing the
-    // Shape sheet), matching Sound Shaper Web & iOS (`ab33a4d`).
-    const scrollToSongRow = (i: number) => {
+    /** The list goes to the song DJ Juan cut to, without closing Shape. */
+    function scrollToSongRow(i: number) {
       const rowEl = rows[i];
-      if (!rowEl || !listEl || listEl.clientHeight <= 0) return;
+      if (!rowEl || listEl.clientHeight <= 0) return;
       const listRect = listEl.getBoundingClientRect();
       const rowRect = rowEl.getBoundingClientRect();
       const offsetInList = rowRect.top - listRect.top + listEl.scrollTop;
       const maxScroll = Math.max(0, listEl.scrollHeight - listEl.clientHeight);
-      const targetTop = Math.min(
-        Math.max(0, offsetInList - (listEl.clientHeight - rowRect.height) * 0.42),
-        maxScroll,
-      );
-      if (Math.abs(listEl.scrollTop - targetTop) > 4) {
-        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        listEl.scrollTo({ top: targetTop, behavior: reduce ? 'auto' : 'smooth' });
-      }
+      const top = Math.min(Math.max(0, offsetInList - (listEl.clientHeight - rowRect.height) * 0.42), maxScroll);
+      if (Math.abs(listEl.scrollTop - top) > 4)
+        listEl.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
+    // While he mixes, the shape is his: the summary says who.
+    const summary = () => {
+      const text = autoDjState().on ? t('player.autoDj') : shapeSummary(playerState());
+      const el = $('[data-shape-summary]');
+      if (el.textContent !== text) el.textContent = text;
     };
-
-    const scrollToFocus = (focus: DjFocus) => {
-      const maxScroll = Math.max(0, form.scrollHeight - form.clientHeight);
-      if (maxScroll <= 0) return;
-      let top = form.scrollTop;
-      if (focus === 'presets' || focus === 'eq') {
-        top = 0;
-      } else {
-        const target = form.querySelector<HTMLElement>(`[data-dj-section="${focus}"]`);
-        if (target) {
-          const formRect = form.getBoundingClientRect();
-          const targetRect = target.getBoundingClientRect();
-          const offsetInForm = targetRect.top - formRect.top + form.scrollTop;
-          top = Math.min(Math.max(0, offsetInForm - form.clientHeight * 0.4), maxScroll);
-        } else if (focus === 'echo' || focus === 'nextRoom') {
-          top = maxScroll;
-        }
+    let was = playerState();
+    subscribePlayer(() => {
+      const now = playerState();
+      const before = was;
+      was = now;
+      if (now.current !== before.current) show(queue.findIndex(s => s.id === now.current?.id));
+      if (now.playing !== before.playing) {
+        paint();
+        reveal();
+        flow();
       }
-      if (Math.abs(form.scrollTop - top) > 2) {
-        form.scrollTo({ top, behavior: 'smooth' });
-      }
-    };
-
-    const showDj = () => {
-      const { on, mode, focus, ready, total } = djStatus;
-      djSelect.value = mode;
-      sizeSelect(djSelect);
-      $('[data-dj-progress]').textContent = word('shape.autoDjProgress')
-        .replace('{ready}', String(ready))
-        .replace('{total}', String(total));
-      // The wait is named only once it has lasted long enough to be worth it.
-      const reading = mode === 'all' && total > 0 && ready < total;
-      if (!reading) {
-        clearTimeout(readingTimer);
-        readingTimer = 0;
-        djReading.hidden = true;
-      } else if (djReading.hidden && !readingTimer)
-        readingTimer = window.setTimeout(() => {
-          readingTimer = 0;
-          djReading.hidden = !(djStatus.mode === 'all' && djStatus.total > 0 && djStatus.ready < djStatus.total);
-          if (sheet.classList.contains('is-floating')) replace();
-        }, PROGRESS_DELAY_MS);
-      if (on && mode === 'all' && at !== lastDjScrolledAt) {
-        lastDjScrolledAt = at;
-        scrollToSongRow(at);
-      } else if (!on || mode !== 'all') {
-        lastDjScrolledAt = -1;
-      }
-      if (on && focus && focus !== lastScrolledFocus) {
-        lastScrolledFocus = focus;
-        scrollToFocus(focus);
-      } else if (!on) {
-        lastScrolledFocus = null;
-      }
-      summary();
-    };
-    const dj = createAutoDj({
-      songs: items,
-      current: () => at,
-      position: () => audio.currentTime,
-      playing: () => !audio.paused,
-      shape: () => shaper.shape,
-      apply: move => {
-        shaper.set(move);
-        const { rate, keepPitch } = shaper.shape;
-        pitch.setAttribute('aria-checked', String(keepPitch));
-        rateInput.value = String(rateToStop(rate));
-        root.style.setProperty('--tempo', String(rate));
-        showGains();
-        showLevels();
-        showRate();
-      },
-      cue: (i, startS) => {
-        show(i);
-        if (djStatus.on && djStatus.mode === 'all' && i !== lastDjScrolledAt) {
-          lastDjScrolledAt = i;
-          scrollToSongRow(i);
-        }
-        if (loaded !== i) {
-          audio.src = items[i].src;
-          loaded = i;
-          audio.addEventListener('loadedmetadata', () => (audio.currentTime = startS), { once: true });
-        } else audio.currentTime = startS;
-        start();
-      },
-      rewind: atS => {
-        if (loaded !== at) {
-          start();
-          audio.addEventListener('loadedmetadata', () => (audio.currentTime = atS), { once: true });
-        } else {
-          if (Math.abs(audio.currentTime - atS) > 0.05) audio.currentTime = atS;
-          if (audio.paused) start();
-        }
-      },
-      fadeIn: seconds => shaper.fadeIn(seconds),
-      setLevelDb: (db, seconds) => shaper.setLevelDb(db, seconds),
-      levelLinear: () => shaper.levelLinear(),
-      context: () => shaper.context(),
-      changed: status => {
-        djStatus = status;
-        showDj();
-      },
+      // The playing mark keeps time with the speed, as the app's does.
+      if (now.rate !== before.rate) root.style.setProperty('--tempo', String(now.rate));
+      progress();
+      if (now.position === before.position) summary();
     });
-    djSelect.addEventListener('change', () => {
-      const m = djSelect.value;
-      if (isAutoDjMode(m)) dj.setMode(m);
-    });
+    subscribeAutoDj(summary);
+    directWhileOn();
+    fitStyles();
 
-    // The pickers' options and every written word follow the language.
     const words = () => {
-      showGains();
-      showLevels();
-      showRate();
-      showDj();
       paint();
+      summary();
+      form.paint();
+      dj.words();
     };
-    new MutationObserver(words).observe(document.documentElement, { attributeFilter: ['data-lang'] });
+    setWords(JSON.parse(root.querySelector('[data-words]')!.textContent!), words);
 
     // ----- living inside a deck -----
     // The deck turns on arrow keys and sideways swipes: a slider, a picker
@@ -3395,13 +2558,13 @@ const groups = [
         awake = true;
         wake();
       } else {
-        audio.pause();
+        pause();
         if (root.dataset.sheet) setSheet(null);
       }
     };
     if (card) new MutationObserver(follow).observe(card, { attributeFilter: ['class'] });
     // The narrator starts or resumes: the song makes way.
-    document.addEventListener('narr:voice', () => audio.pause());
+    document.addEventListener('narr:voice', () => pause());
 
     // ----- the full player -----
     // THE CARD SHOWS THE COVER ALONE (its transport, its words): a tap on
@@ -3415,10 +2578,10 @@ const groups = [
     // THE PRESS IS A CLASS, held from pointerdown to pointerup: :active
     // is unreliable under a finger (iOS Safari applies it only with a
     // touch listener, and late), so a touch squashes exactly as a click.
-    const PRESSABLE = '.glyph, .dock-cell, .row, .picker, .close, .expand, .full-open, .full-close, .switch';
+    const PRESSABLE = '.glyph, .dock-cell, .row, .close, .expand, .full-open, .full-close, .glass-pill button';
     document.addEventListener('pointerdown', e => {
       const t = (e.target as Element).closest?.(PRESSABLE);
-      if (!t || !t.closest('[data-songs], [data-songs-full]')) return;
+      if (!t || !t.closest('[data-songs], [data-songs-full], [data-sheet]')) return;
       t.classList.add('is-pressed');
       const up = () => {
         t.classList.remove('is-pressed');
@@ -3428,11 +2591,6 @@ const groups = [
       addEventListener('pointerup', up);
       addEventListener('pointercancel', up);
     });
-    const keepPlaying = (move: () => void) => {
-      const was = !audio.paused;
-      move();
-      if (was && audio.paused) audio.play().catch(() => {});
-    };
     const FADE_FULL = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 340;
     let shuttingFull = 0;
     let cardStandIn: HTMLElement | null = null;
@@ -3448,10 +2606,9 @@ const groups = [
         cardStandIn.removeAttribute('data-songs');
         cardStandIn.setAttribute('aria-hidden', 'true');
         cardStandIn.style.pointerEvents = 'none';
-        cardStandIn.querySelector('audio')?.remove();
         cardStandIn.querySelector('[data-sheet]')?.remove();
         full.before(cardStandIn);
-        keepPlaying(() => room.append(root));
+        room.append(root);
         root.setAttribute('data-full', '');
         seat();
         sync(null);
@@ -3478,7 +2635,7 @@ const groups = [
       lift();
       cardStandIn?.remove();
       cardStandIn = null;
-      keepPlaying(() => full.before(root));
+      full.before(root);
       document.documentElement.style.overflow = '';
       fullOpener.focus({ preventScroll: true });
     });
@@ -3532,7 +2689,6 @@ const groups = [
     show(0);
     follow();
     words();
-    showGains();
-    showLevels();
+    progress();
   }
 </script>

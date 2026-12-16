@@ -1,0 +1,112 @@
+---
+import T from './T.astro';
+import type { UIKey } from '../i18n/ui';
+
+/**
+ * iOS's SEGMENTED CONTROL (the Songs player's Shape and DJ Juan): a capsule,
+ * and a thumb that slides to the choice. Real radio buttons under it, so the
+ * arrow keys and a screen reader work as on any other group; lib/songs/segments
+ * moves it. The tab stop is spelled out because Safari passes over a plain
+ * control unless a Mac setting says otherwise.
+ */
+type Props = {
+  name: string;
+  /** Spoken: what is being chosen. Left out, the script names it. */
+  label?: UIKey;
+  options: { value: string; k: UIKey }[];
+  large?: boolean;
+};
+const { label, large, name, options } = Astro.props;
+---
+
+<div
+  class:list={['segments', large && 'is-large']}
+  data-segments={name}
+  role="radiogroup"
+  aria-labelledby={label && `${name}-name`}
+  style={`--of:${options.length};--at:0`}
+>
+  {label && <span class="sr" id={`${name}-name`}><T k={label} /></span>}
+  <span class="segments-thumb" aria-hidden="true"></span>
+  {
+    options.map(({ k, value }, i) => (
+      <label>
+        <input type="radio" class="sr" tabindex="0" name={name} value={value} checked={i === 0} />
+        <span>
+          <T k={k} />
+        </span>
+      </label>
+    ))
+  }
+</div>
+
+<style is:global>
+  .segments {
+    position: relative;
+    display: grid;
+    flex: 1;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    height: 1.8125rem;
+    padding: 0.125rem;
+    border-radius: 999px;
+    background: var(--segments);
+  }
+
+  .segments-thumb {
+    position: absolute;
+    inset: 0.125rem auto 0.125rem 0.125rem;
+    width: calc((100% - 0.25rem) / var(--of));
+    border-radius: 999px;
+    background: var(--segment-thumb);
+    transform: translateX(calc(100% * var(--at)));
+    transition: transform 250ms cubic-bezier(0.33, 1, 0.68, 1);
+  }
+
+  .segments[data-still] .segments-thumb {
+    transition: none;
+  }
+
+  .segments label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .segments label > span {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .segments label:has(:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: -1px;
+  }
+
+  .segments.is-large {
+    flex: none;
+    height: 2.6875rem;
+  }
+
+  .segments.is-large label {
+    font-size: 0.875rem;
+  }
+
+  .songs[data-narrow] .segments:not(.is-large) {
+    height: 2rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .segments-thumb {
+      transition: none;
+    }
+  }
+</style>

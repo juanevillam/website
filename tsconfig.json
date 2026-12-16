@@ -1,5 +1,12 @@
 {
   "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "paths": {
+      "@app/*": ["./src/sound-shaper/app/*"],
+      "@/i18n": ["./src/sound-shaper/web/i18n.ts"],
+      "react-native-audio-api": ["./src/sound-shaper/web/shims/audio-api.ts"]
+    }
+  },
   "include": [".astro/types.d.ts", "src/**/*"],
   "exclude": ["dist"]
 }

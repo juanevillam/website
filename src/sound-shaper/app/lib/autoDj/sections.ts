@@ -1,5 +1,5 @@
-// COPIED from sound-shaper src/lib/autoDj/sections.ts — do not edit here;
-// change the app, then copy it again (website AGENTS.md → Songs).
+// COPIED from sound-shaper/src/lib/autoDj/sections.ts. Do not edit it here: change
+// it there, then run `npm run shaper` (website AGENTS.md, Songs).
 
 // ---------------------------------------------------------------------------
 // AUTO DJ — THE SONG'S PARTS. A DJ hears a record as sections — the intro,

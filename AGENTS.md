@@ -331,22 +331,43 @@ with Cloudflare's nameservers. Sound Shaper's legal pages
 
 ## Songs
 
-The Songs card (`SongsPlayer.astro`, Things I Like) is Sound Shaper's player
-in miniature: the same Shape graph (`lib/shaper.ts`) and, since v1.11.0
-(2026-11-05), the same **Auto DJ**. Its planner — `lib/autoDj/analysis`,
-`plan`, `set`, `sections`, `fx` — is COPIED from the app's `src/lib/autoDj/`
-with only the DSP import pointed at `./dsp` (and re-sorted for the lint); never edit those five here:
-change the app, then copy them again and update the revision in each header.
-`lib/autoDj/director.ts` is the site's own, a port of the app's web director
-onto the card's one `<audio>`. Nothing is fetched until Auto DJ is switched
-on; then it reads every song once (~70 MB the first time) and keeps only each
-song's map in `localStorage`.
+The Songs card (`SongsPlayer.astro`, Things I Like) is Sound Shaper's player in
+miniature, with its Shape and its DJ Juan (2026-12-15): Styles, the speed and
+the pitch, the six-tab inspector with its live curves, and the 70 sets with
+their pads and light show.
 
-**Playback Speed is the platinum's range, 0.5–1.5×** (Juan, 2026-12-09):
-the app opens at 0.75–1.25× and widens to 0.5–1.5× once its platinum is
-earned; the card has no trophies, so it shows the app in full by default
-(`RATE_MIN` / `RATE_MAX` in `lib/shaper.ts`). Auto DJ's own pace stays
-inside 0.75–1.25×, as it does in the app.
+**IT RUNS SOUND SHAPER'S OWN FILES, NOT A PORT OF THEM.** `src/sound-shaper/`
+is copied by `npm run shaper` (the portfolio's `scripts/sync-shaper-website.mjs`)
+and `npm run check:shaper`, which `typecheck` runs first, fails on any
+difference. Never edit a copy: change it in `sound-shaper/`, then sync.
+
+- `app/` is the app's `src/lib` (`@app/lib/…`, in both places): the engine, the
+  scopes, the sets, the director, the show.
+- `web/` is what its web does with them without React: the DJ's desk, the ear
+  that finds where the music really is, the pads' touch and lights, the scopes.
+- **Five files in `web/` are ours** and say so in their first line, where this
+  is not the same site: `player.ts` (Juan's songs, the narrator, the waves),
+  `library.ts`, `i18n.ts`, `appearance.ts` (dark, always) and `djFxUrls.ts`.
+- **The words are the app's too**, under its own keys (`player.*` in
+  `src/i18n/ui.ts`), and the check compares them. Only DJ Juan's modes and what
+  he is reading say "song" where the app says "sound" (`OWN_WORDS` there).
+
+What is drawn here is ours, at 15/17 of the app's size: `ShapeForm.astro`,
+`DjSheet.astro` and `Segments.astro`, moved by `lib/songs/*`. DJ Juan's sheet
+stacks inside Shape's, wherever that one stands: floating over the card on a
+desk, a column of the full player, or a phone's sheet. A phone's sheets go down
+with a finger, by their bar, and his from any pad.
+
+- **Nothing is fetched until it is wanted.** A Style reads the playing song and
+  the next one, for their tempo; DJ Juan reads the playing one, or all of them
+  in All Songs (~70 MB the first time). Only each song's map is kept, in
+  `localStorage`.
+- **The covers' drifting colours hold still under his pads**: both at once left
+  WebKit 5 frames a second in the full player; one at a time it keeps 60.
+- **The songs are AAC, re-encoded from the app's MP3s**, so a few are read a
+  little differently there: 26 of 31 agree to the beat, and 5 (HDMI, LEGACY,
+  poster boy, SANYA TEKK, Team) take another first bar or tempo. Where no beat
+  is certain the pads stay dark, as in the app: most of "Closed" is.
 
 ## Copy
 
@@ -401,8 +422,9 @@ runbook in the portfolio's `AGENTS.md`, which lists these two files.
   far too square. Browsers without `corner-shape` (Safari before 27.3) get the
   plain arc at the plain radius. Circles, pills and corners under 8px stay round.
 - **The Songs player's Shape sheet is the app's grouped form at 15/17 of its
-  size**: rows 46, content 18 in, cards 23, the app's system colors. Change a
-  measure there only with Sound Shaper's own (`sound-shaper/docs/web.md`).
+  size**: rows 46, content 18 in, cards 23, the app's system colors; DJ Juan's
+  pads keep the app's own size, a finger's. Change a measure there only with
+  Sound Shaper's own (`sound-shaper/docs/web.md`).
 - **Every media frame uses the site's `rem` tokens (invariant under browser zoom).** Corner radius is always in `rem` (`--media-radius: 2.5rem` / `--media-radius-flat: 1.25rem` on desktop, `2rem` / `1rem` on mobile `<= 48rem` for screens and cards; `--nar-video-r: 0.75rem` on desktop and `0.625rem` on mobile for the compact `9:16` narration video companion, matching the Songs player's tighter web borders rather than an iOS screen bezel; never `svh`/`vw`, which invert under browser zoom) — paired with `border: 1px solid var(--hairline)`, `background: var(--surface)` and the two-layer shadow (`0 2rem 4rem rgba(0, 0, 0, 0.55), 0 0.5rem 1.25rem rgba(0, 0, 0, 0.4)`).
 - **One face, everywhere** (Juan, 2026-12-09). Every word on the site is
   `--font-sans` (or `--font-mono` for labels). Controls inherit it from the

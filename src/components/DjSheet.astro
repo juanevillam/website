@@ -1,0 +1,413 @@
+---
+import T from './T.astro';
+import Segments from './Segments.astro';
+import type { UIKey } from '../i18n/ui';
+import { ACTIVE_AUTO_DJ_MODES } from '@app/lib/autoDj/plan';
+import { DJ_FAMILIES } from '@app/lib/autoDj/setLibrary';
+
+/**
+ * DJ JUAN'S OWN SHEET, over Shape: Sound Shaper's (`src/app/dj-juan.tsx`, and
+ * web/src/ui/DjForm.tsx): what is playing, the 70 pads, and what he mixes. The
+ * pads are made when it opens (`lib/songs/djSheet.ts`): nobody who never opens
+ * it downloads them.
+ */
+---
+
+<div class="dj-sheet" data-dj-sheet role="dialog" aria-modal="true" aria-labelledby="dj-title" inert>
+  <div class="bar" data-pull-bar>
+    <span class="grabber" aria-hidden="true"></span>
+    <button type="button" tabindex="0" class="close" data-dj-close>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+      <span class="sr"><T k="songs.done" /></span>
+    </button>
+    <h4 class="bar-title" id="dj-title" tabindex="-1"><T k="player.autoDj" /></h4>
+    <span class="glass-pill">
+      <button type="button" tabindex="0" data-dj-stop disabled>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"></rect></svg>
+        <span class="sr"><T k="player.dj.stop" /></span>
+      </button>
+      <button type="button" tabindex="0" data-dj-shuffle>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 7h3.2c1.5 0 2.9.8 3.7 2l3.7 6c.8 1.2 2.2 2 3.7 2H21M18 4l3 3-3 3M18 14l3 3-3 3M2 17h3.2c1.5 0 2.9-.8 3.7-2M12.6 9c.8-1.2 2.2-2 3.7-2H21"></path>
+        </svg>
+        <span class="sr"><T k="player.dj.shuffle" /></span>
+      </button>
+    </span>
+  </div>
+  <div class="dj">
+    <div class="dj-readout">
+      <span class="dj-number" data-dj-number>000</span>
+      <span class="dj-title">
+        <strong data-dj-name></strong>
+        <span class="dj-tempo" data-dj-tempo hidden><span></span><small>BPM</small></span>
+      </span>
+      <p data-dj-line></p>
+    </div>
+    <div class="dj-families" data-dj-families aria-hidden="true">
+      {DJ_FAMILIES.map(family => <span><T k={`player.dj.family.${family}` as UIKey} /></span>)}
+    </div>
+    <div class="dj-scroll" data-dj-room></div>
+    <Segments
+      name="songs-dj-mode"
+      large
+      label="player.autoDj"
+      options={ACTIVE_AUTO_DJ_MODES.map(mode => ({ value: mode, k: `player.dj.mode.${mode}` as UIKey }))}
+    />
+  </div>
+</div>
+
+<style is:global>
+  /* Over Shape, inside its sheet: it rises as iOS stacks one, its top a little
+     under the other's, and goes down with a finger (`--pull`). */
+  .dj-sheet {
+    position: absolute;
+    inset: 0.625rem 0 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    border-radius: calc(1.25rem * var(--corner-scale)) calc(1.25rem * var(--corner-scale)) 0 0;
+    corner-shape: var(--corner-curve);
+    background: var(--sheet-solid);
+    box-shadow:
+      0 -1px 0 rgb(255 255 255 / 0.1),
+      0 -0.5rem 2rem rgb(0 0 0 / 0.4);
+    transform: translateY(calc(100% + 1rem));
+    visibility: hidden;
+    transition:
+      transform var(--dur-turn) var(--ease),
+      visibility 0s linear var(--dur-turn);
+  }
+
+  .dj-sheet.is-open {
+    transform: translateY(var(--pull, 0px));
+    visibility: visible;
+    transition: transform var(--dur-turn) var(--ease);
+  }
+
+  /* What it covers steps back, as everything under a sheet here does. */
+  .sheet > .bar,
+  .sheet > .form {
+    transition: opacity var(--dur-turn) var(--ease);
+  }
+
+  .sheet:has(> .dj-sheet.is-open) > :is(.bar, .form) {
+    opacity: 0.55;
+  }
+
+  .dj-sheet .bar {
+    position: relative;
+    display: grid;
+    flex: none;
+    grid-template-columns: 4.5rem 1fr 4.5rem;
+    align-items: center;
+    padding: 0.875rem 0.75rem 0.5rem;
+  }
+
+  .sheet .dj-sheet .close {
+    grid-column: 1;
+  }
+
+  .dj-sheet .glass-pill {
+    grid-column: 3;
+    justify-self: end;
+    display: inline-flex;
+    height: 1.875rem;
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .dj-sheet .glass-pill button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.125rem;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    cursor: pointer;
+    transition:
+      scale 320ms var(--squash-spring),
+      opacity 320ms var(--squash-spring),
+      background-color var(--hover);
+  }
+
+  .dj-sheet .glass-pill button::before {
+    content: '';
+    position: absolute;
+    inset: -0.4375rem 0;
+  }
+
+  .dj-sheet .glass-pill svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .dj-sheet .glass-pill button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .dj-sheet .glass-pill button.is-pressed:not(:disabled) {
+    scale: 0.86;
+    opacity: 0.55;
+  }
+
+  @media (hover: hover) {
+    .dj-sheet .glass-pill button:not(:disabled):hover {
+      background: rgb(255 255 255 / 0.1);
+    }
+  }
+
+  /* One screen, which never scrolls: the pads take whatever height is left,
+     and only in a short window do they scroll inside it. 24 between the
+     three. */
+  .dj {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0.375rem 0.875rem max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .dj > * {
+    flex: none;
+    width: 100%;
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+
+  .dj-readout {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.625rem;
+    margin-bottom: 1.5rem;
+    padding: 0.625rem 1.125rem 0.75rem;
+    border-radius: calc(1.4375rem * var(--corner-scale));
+    corner-shape: var(--corner-curve);
+    background: var(--cell-bg);
+  }
+
+  .dj-number {
+    font-size: 2.4375rem;
+    line-height: 2.625rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dj-number.is-idle {
+    color: var(--muted);
+  }
+
+  .dj-title {
+    display: flex;
+    align-items: baseline;
+    font-size: 1.1875rem;
+    line-height: 1.5rem;
+  }
+
+  .dj-title strong {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .dj-tempo {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dj-tempo[hidden] {
+    display: none;
+  }
+
+  .dj-tempo small {
+    margin-left: 0.25rem;
+  }
+
+  .dj-tempo small,
+  .dj-readout p {
+    color: var(--muted);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+
+  .dj-readout p {
+    grid-column: 1 / -1;
+    margin: 0.1875rem 0 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .dj-families {
+    display: flex;
+    margin-bottom: 0.4375rem;
+    color: rgb(255 255 255 / 0.6);
+    font-size: 0.625rem;
+    line-height: 0.875rem;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .dj-families > span {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 1px;
+    white-space: nowrap;
+  }
+
+  .dj-families .is-on {
+    color: rgb(255 255 255 / 0.95);
+  }
+
+  .dj .dj-scroll {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .dj-scroll.scrolls {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .dj .segments.is-large {
+    margin-top: 1.5rem;
+  }
+
+  /* Out by half a gap, so the outer pads' edges are the content's. The numbers
+     are `lib/autoDj/pads.ts`'s, at the app's own size: a finger's. */
+  .dj-grid {
+    position: relative;
+    height: calc(100% + 4px);
+    min-height: 380px;
+    margin: -2px;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .dj-grid.scrolls {
+    margin: 0 -2px;
+    touch-action: pan-y;
+  }
+
+  .dj-grid [role='row'],
+  .dj-grid [role='gridcell'] {
+    display: contents;
+  }
+
+  /* A cell of the grid, half a gap inside it all round. It only MOVES; its
+     plate swells, or its number would go soft. */
+  .dj-pad {
+    position: absolute;
+    width: calc(100% / 7);
+    height: 10%;
+    padding: 2px;
+    border: 0;
+    background: none;
+    color: rgb(255 255 255 / 0.95);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .dj-pad:focus {
+    outline: none;
+  }
+
+  .dj-plate {
+    position: absolute;
+    inset: 2px;
+    overflow: hidden;
+    border-radius: calc(0.5rem * var(--corner-scale));
+    corner-shape: var(--corner-curve);
+    /* Opaque, so a swollen pad covers its neighbours. */
+    background: linear-gradient(rgb(255 255 255 / var(--fill)), rgb(255 255 255 / var(--fill))) var(--sheet-solid);
+  }
+
+  .dj-light {
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    opacity: 0;
+  }
+
+  /* Over the plate, and wider than it: the large number needs the room. */
+  .dj-digits {
+    position: absolute;
+    inset: 0 -0.625rem;
+    display: grid;
+    place-items: center;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  .dj-digits.is-large {
+    color: var(--ground);
+    font-size: 1.1875rem;
+    line-height: 1.5rem;
+    visibility: hidden;
+  }
+
+  .dj-pad[data-grown] .dj-digits {
+    visibility: hidden;
+  }
+
+  .dj-pad[data-grown] .dj-digits.is-large {
+    visibility: visible;
+  }
+
+  /* Only the playing pad stays lit: it is the ink itself. */
+  .dj-pad.is-on {
+    z-index: 1;
+    color: var(--ground);
+  }
+
+  .dj-pad.is-on .dj-plate {
+    background: var(--ink);
+  }
+
+  .dj-pad.is-on .dj-light {
+    display: none;
+  }
+
+  /* Unless another is being chosen: then it is an outline, and one pad is
+     lit. */
+  .dj-pad.is-kept .dj-plate {
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+
+  .dj-pad.is-next .dj-plate {
+    box-shadow: inset 0 0 0 1px var(--muted);
+  }
+
+  .dj-pad:focus-visible .dj-plate {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dj-sheet,
+    .dj-sheet.is-open {
+      transition: none;
+    }
+
+    /* Where the lens does not open, the pad pointed at still says so. */
+    .dj-pad:hover:not(.is-on) .dj-plate,
+    .dj-pad:focus-visible:not(.is-on) .dj-plate {
+      box-shadow: inset 0 0 0 2px var(--ink);
+    }
+  }
+</style>
