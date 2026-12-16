@@ -175,6 +175,9 @@ const focus = page?.focus;
         el !== focused &&
         !el.contains(focused) &&
         el !== closeBtn &&
+        // A dialog opens OVER the modal (a song's demo, a photo whole): inert,
+        // its X took neither the click nor the cursor.
+        !el.matches('dialog, [role="dialog"]') &&
         !el.hasAttribute('data-narrator') &&
         !el.hasAttribute('data-narr-video') &&
         !el.classList.contains('nar-field')
@@ -205,8 +208,14 @@ const focus = page?.focus;
     };
     closeBtn?.addEventListener('click', close);
     window.addEventListener('keydown', e => {
-      // The game's cabinet, open over the modal, takes Escape for itself.
-      if (e.key === 'Escape' && root.dataset.arcade !== 'open') close();
+      // What is open OVER the modal takes Escape for itself: the game's
+      // cabinet, or a photo whole. One press closes one thing.
+      if (
+        e.key === 'Escape' &&
+        root.dataset.arcade !== 'open' &&
+        !document.querySelector('dialog[open]')
+      )
+        close();
     });
   }
 </script>
