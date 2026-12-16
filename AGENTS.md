@@ -76,7 +76,7 @@ with Cloudflare's nameservers. Sound Shaper's legal pages
 
 ## Versions
 
-**Tags and GitHub Releases mark real product milestones — NEVER every push** (Juan, 2026-11-13). `package.json`'s `version` is the site's; it went `1.0.0` at the public launch (`v1.0.0`, 2026-10-17) and follows the same disciplined cadence as Sound Shaper (`v1.0.0` → `v1.0.1` → `v1.1.0` → `v1.1.1` → `v1.1.2` → `v1.1.3` → `v1.2.0`, 2026-12-13: More of Me's What I Watch, My Tops and Photos and Videos). The 60 local commits behind `v1.2.0` were squashed into one before its push, so Past Projects, the CV and `/playlist` never reached the public history (Juan).
+**Tags and GitHub Releases mark real product milestones — NEVER every push** (Juan, 2026-11-13). `package.json`'s `version` is the site's; it went `1.0.0` at the public launch (`v1.0.0`, 2026-10-17) and follows the same disciplined cadence as Sound Shaper (`v1.0.0` → `v1.0.1` → `v1.1.0` → `v1.1.1` → `v1.1.2` → `v1.1.3` → `v1.2.0`, 2026-12-13: More of Me's What I Watch, My Tops and Photos and Videos → `v1.3.0`, 2026-12-16: Sound Shaper's Shape and the new DJ Juan in Songs). The 60 local commits behind `v1.2.0` were squashed into one before its push, so Past Projects, the CV and `/playlist` never reached the public history (Juan).
 
 - **Day-to-day pushes take NO version bump and NO tag.** Push normal fixes, copy tweaks, layout adjustments, and small features directly to `main`; Cloudflare Pages deploys them continuously.
 - **Cut a release only at a true milestone or when Juan explicitly asks.**
@@ -313,7 +313,9 @@ with Cloudflare's nameservers. Sound Shaper's legal pages
     paragraph. Its demo is NOT in the take any more (2026-10-18): it is
     Juan's screen recording of Sound Shaper shaping the song, with the app's
     own sound (`public/media/shaper/demo.mp4`), played over a frosted page
-    on a phone exactly the screenshots' size, with no controls; the waves
+    on a phone exactly the screenshots' size, with no controls (re-recorded
+    2026-12-16 on the iOS simulator: a Shuffle over DÁKITI, which always lands
+    DJ Juan on set 033, his `ownSet`, and the whole song after it); the waves
     draw its sound (`SongDemo.astro`). The song's line, the welcome's
     "Hear DÁKITI in Sound Shaper" link and the end of the take all open it,
     and the voice carries on after it. Today that is DÁKITI in
