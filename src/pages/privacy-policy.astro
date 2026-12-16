@@ -11,7 +11,7 @@ import { AUTHOR_FULL_NAME, CONTACT_EMAIL } from '../lib/legal';
     zh: '隐私政策',
   }}
   app="juanevillam.com"
-  updated="2026-11-22"
+  updated="2026-12-16"
 >
   <L>
     <Fragment slot="en">
@@ -30,38 +30,45 @@ import { AUTHOR_FULL_NAME, CONTACT_EMAIL } from '../lib/legal';
           <code>localStorage</code> and never leave your device.
         </li>
         <li>
-          <strong>Signing in to Photos.</strong> If you choose to sign in with
-          Google to view the personal Photos section
-          (<code>/more-of-me/photos-and-videos</code>), the server verifies your Google ID
-          token and records your verified email address, display name, and visit
-          timestamps so I know who views my personal archive.
+          <strong>Signing in.</strong> Most of More of Me (Cosmos, Photos and
+          Videos, What I Watch, and My Tops) opens once you sign in with Google.
+          If you do, the server checks your Google ID token and saves your
+          verified email address, your name, the address of your Google profile
+          picture, how many times you have visited, and the dates of your first
+          and last visits, so I know who sees my personal things.
         </li>
         <li>
-          <strong>Session cookie.</strong> After signing in, the site sets a
-          single signed <code>HttpOnly</code> session cookie
-          (<code>jv_photos_session</code>) strictly to keep your Photos session
-          unlocked. It is not used for advertising or tracking and is cleared
-          when you sign out.
+          <strong>Session cookie.</strong> After you sign in, the site sets one
+          signed <code>HttpOnly</code> cookie (<code>jv_photos_session</code>)
+          that keeps you signed in for 30 days. It is not used for advertising
+          or tracking.
+        </li>
+        <li>
+          <strong>Pictures from other sites.</strong> What I Watch, My Tops, and
+          the Videos tab show pictures that your browser loads from YouTube,
+          Google, and Wikimedia, so those services receive your IP address, as
+          they do from any page that shows their pictures.
         </li>
       </ul>
 
       <h2>Where data lives</h2>
       <p>
-        The site is hosted on Cloudflare Pages, and the Photos visitor log is
-        stored in Cloudflare D1. Google Sign-In is provided by Google LLC to
-        verify your identity when you click the sign-in button. Visitor emails
-        are never shown publicly or shared with third parties.
+        The site is hosted on Cloudflare Pages, and the visitor log is stored in
+        Cloudflare D1. Google Sign-In is provided by Google LLC to verify your
+        identity. Visitor details are never shown publicly or shared with third
+        parties.
       </p>
 
       <h2>Deleting your data</h2>
       <p>
-        You can sign out at any time from the Photos header to clear your
-        session cookie. To delete your visitor record from Cloudflare D1, email{' '}
+        To sign out, clear this site's cookies in your browser; otherwise the
+        cookie expires by itself after 30 days. To delete your visitor record,
+        email{' '}
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> from the same
         address and I will remove it promptly.
       </p>
 
-      <p>Last updated: November 22, 2026.</p>
+      <p>Last updated: December 16, 2026.</p>
     </Fragment>
 
     <Fragment slot="es">
@@ -81,39 +88,45 @@ import { AUTHOR_FULL_NAME, CONTACT_EMAIL } from '../lib/legal';
           dispositivo.
         </li>
         <li>
-          <strong>Inicio de sesión en Fotos.</strong> Si decides iniciar sesión
-          con Google para ver la sección personal de Fotos
-          (<code>/more-of-me/photos-and-videos</code>), el servidor verifica tu token de
-          identidad de Google y guarda tu correo verificado, tu nombre y la
-          fecha de visita para saber quién accede a mi archivo personal.
+          <strong>Inicio de sesión.</strong> Casi todo Más de mí (Cosmos, Fotos y
+          videos, Lo que veo y Mis tops) se abre al iniciar sesión con Google. Si
+          lo haces, el servidor verifica tu token de identidad de Google y guarda
+          tu correo verificado, tu nombre, la dirección de tu foto de perfil de
+          Google, cuántas veces has entrado y las fechas de tu primera y tu última
+          visita, para saber quién ve mis cosas personales.
         </li>
         <li>
           <strong>Cookie de sesión.</strong> Al iniciar sesión, el sitio guarda
           una única cookie firmada <code>HttpOnly</code>
-          (<code>jv_photos_session</code>) solo para mantener desbloqueada la
-          sección de Fotos. No se usa para publicidad ni seguimiento y se borra
-          al cerrar sesión.
+          (<code>jv_photos_session</code>) que mantiene tu sesión abierta durante
+          30 días. No se usa para publicidad ni seguimiento.
+        </li>
+        <li>
+          <strong>Imágenes de otros sitios.</strong> Lo que veo, Mis tops y la
+          pestaña Videos muestran imágenes que tu navegador carga desde YouTube,
+          Google y Wikimedia, así que esos servicios reciben tu dirección IP, como
+          en cualquier página que muestra sus imágenes.
         </li>
       </ul>
 
       <h2>Dónde viven los datos</h2>
       <p>
-        El sitio corre en Cloudflare Pages y el registro de visitas de Fotos se
-        guarda en Cloudflare D1. Google Sign-In es provisto por Google LLC para
-        verificar tu identidad al pulsar el botón de acceso. Los correos nunca
-        se muestran públicamente ni se comparten con terceros.
+        El sitio corre en Cloudflare Pages y el registro de visitas se guarda en
+        Cloudflare D1. Google Sign-In es provisto por Google LLC para verificar tu
+        identidad. Los datos de los visitantes nunca se muestran públicamente ni
+        se comparten con terceros.
       </p>
 
       <h2>Cómo borrar tus datos</h2>
       <p>
-        Puedes cerrar sesión en cualquier momento desde el encabezado de Fotos
-        para borrar la cookie de sesión. Para eliminar tu registro de Cloudflare
-        D1, escribe a{' '}
+        Para cerrar sesión, borra las cookies de este sitio en tu navegador; si
+        no, la cookie vence sola a los 30 días. Para eliminar tu registro de
+        visitas, escribe a{' '}
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> desde el mismo
         correo y lo borraré de inmediato.
       </p>
 
-      <p>Última actualización: 22 de noviembre de 2026.</p>
+      <p>Última actualización: 16 de diciembre de 2026.</p>
     </Fragment>
 
     <Fragment slot="zh">
@@ -128,27 +141,29 @@ import { AUTHOR_FULL_NAME, CONTACT_EMAIL } from '../lib/legal';
           <code>localStorage</code> 中，不会离开你的设备。
         </li>
         <li>
-          <strong>登录照片区。</strong> 如果你选择使用 Google 登录查看个人照片区
-          (<code>/more-of-me/photos-and-videos</code>)，服务器会验证你的 Google 身份令牌，并记录你已验证的邮箱、显示名称及访问时间，以便我了解谁查看了我的个人相册。
+          <strong>登录。</strong> “更多关于我”的大部分内容（宇宙、照片和视频、我在看的、我的榜单）需要使用 Google 登录后查看。登录后，服务器会验证你的 Google 身份令牌，并保存你已验证的邮箱、姓名、Google 头像的网址、访问次数，以及首次和最近一次访问的日期，以便我了解谁看过我的个人内容。
         </li>
         <li>
           <strong>会话 Cookie。</strong> 登录后，网站仅设置一个经过签名的{' '}
-          <code>HttpOnly</code> 会话 Cookie (<code>jv_photos_session</code>)，用于保持照片区解锁状态。该 Cookie 不用于广告或追踪，退出登录时即会清除。
+          <code>HttpOnly</code> Cookie（<code>jv_photos_session</code>），让你在 30 天内保持登录。该 Cookie 不用于广告或追踪。
+        </li>
+        <li>
+          <strong>来自其他网站的图片。</strong> “我在看的”、“我的榜单”和视频标签页中的图片由你的浏览器从 YouTube、Google 和 Wikimedia 加载，因此这些服务会收到你的 IP 地址，与任何显示其图片的网页相同。
         </li>
       </ul>
 
       <h2>数据存储位置</h2>
       <p>
-        本网站托管在 Cloudflare Pages，照片区访客记录存储在 Cloudflare D1。Google 登录由 Google LLC 提供用于身份验证。访客邮箱绝不会公开展示或与第三方共享。
+        本网站托管在 Cloudflare Pages，访客记录存储在 Cloudflare D1。Google 登录由 Google LLC 提供，用于验证你的身份。访客信息绝不会公开展示或与第三方共享。
       </p>
 
       <h2>删除你的数据</h2>
       <p>
-        你可以随时在照片区顶部点击退出登录以清除会话 Cookie。如需从 Cloudflare D1 删除你的访问记录，请使用同一邮箱发送邮件至{' '}
+        如需退出登录，请在浏览器中清除本网站的 Cookie；否则该 Cookie 会在 30 天后自动失效。如需删除你的访问记录，请使用同一邮箱发送邮件至{' '}
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>，我会尽快删除。
       </p>
 
-      <p>最后更新：2026 年 11 月 22 日。</p>
+      <p>最后更新：2026 年 12 月 16 日。</p>
     </Fragment>
   </L>
 </Prose>

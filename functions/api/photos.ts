@@ -54,6 +54,9 @@ const bytesToB64url = (bytes: Uint8Array): string => {
 };
 
 type Jwk = JsonWebKey & { kid?: string };
+/** A token naming a key nobody has asks for Google's list again, this seldom. */
+const REFRESH_EVERY_MS = 60_000;
+let refreshedAt = 0;
 let cachedJwks: { keys: Jwk[]; expiresAt: number } | null = null;
 
 const getGoogleJwks = async (forceRefresh = false): Promise<Jwk[]> => {
@@ -99,7 +102,8 @@ const verifyGoogleIdToken = async (
 
   let keys = await getGoogleJwks(false);
   let jwk = keys.find(k => k.kid === header.kid);
-  if (!jwk) {
+  if (!jwk && Date.now() - refreshedAt > REFRESH_EVERY_MS) {
+    refreshedAt = Date.now();
     keys = await getGoogleJwks(true);
     jwk = keys.find(k => k.kid === header.kid);
   }
@@ -305,6 +309,14 @@ export const onRequestPost = async ({
   request: Request;
   env: Env;
 }) => {
+  // Only the site's own pages sign anybody in, or out.
+  const origin = request.headers.get('origin');
+  if (origin && origin !== new URL(request.url).origin) {
+    return new Response(JSON.stringify({ ok: false, error: 'forbidden' }), {
+      status: 403,
+      headers: JSON_HEADERS,
+    });
+  }
   try {
     const body = (await request.json()) as Record<string, unknown>;
 
@@ -341,7 +353,12 @@ export const onRequestPost = async ({
     const now = new Date().toISOString();
 
     if (env.DB) {
-      await recordVisitor(env.DB, { email, name, picture, now });
+      // Best-effort: a log that is down keeps nobody out.
+      try {
+        await recordVisitor(env.DB, { email, name, picture, now });
+      } catch (err) {
+        console.error('visitor log', err);
+      }
     }
 
     const sessionVal = await signSession(
@@ -369,11 +386,10 @@ export const onRequestPost = async ({
       },
     );
   } catch (err) {
+    // Why stays in the log: the answer says only that it failed.
+    console.error('sign-in', err);
     return new Response(
-      JSON.stringify({
-        ok: false,
-        error: err instanceof Error ? err.message : 'auth_failed',
-      }),
+      JSON.stringify({ ok: false, error: 'auth_failed' }),
       { status: 401, headers: JSON_HEADERS },
     );
   }
