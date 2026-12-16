@@ -70,7 +70,7 @@ const groups = [
 ].filter(g => g.rows.length);
 ---
 
-<div class="songs" data-songs data-items={JSON.stringify(songs)}>
+<div class="songs" data-songs data-items={JSON.stringify(songs.map(({ thumb, ...song }) => song))}>
   <!-- The app's backdrop: the cover, blurred and dimmed, behind it all —
        what the glass bar and the list lie on. Two layers each, so a new
        song's cover fades in over the last. -->
@@ -313,7 +313,6 @@ const groups = [
     --glass-ink: #2a2a2a;
     --sheet-bg: rgb(26 26 26 / 0.97);
     --cell-bg: rgb(255 255 255 / 0.075);
-    --card: rgb(99 99 102 / 0.72);
     --separator: rgb(255 255 255 / 0.1);
     --muted: rgb(235 235 245 / 0.6);
     --faint: rgb(235 235 245 / 0.3);
@@ -322,7 +321,6 @@ const groups = [
     --accent: rgb(0 145 255);
     --edge-bg: rgb(36 36 38 / 0.86);
     --edge-line: rgb(255 255 255 / 0.14);
-    --spring: cubic-bezier(0.22, 1, 0.36, 1);
     --ios-curve: cubic-bezier(0.32, 0.72, 0, 1);
     --sheet-solid: #1a1a1a;
     --segments: rgb(118 118 128 / 0.24);
@@ -401,6 +399,7 @@ const groups = [
     min-width: 0;
     min-height: 0;
     overflow: hidden;
+    container: now / size;
     background: var(--ground);
   }
 
@@ -811,7 +810,6 @@ const groups = [
   /* ---------- Powered by Sound Shaper ---------- */
 
   .powered {
-    grid-area: powered;
     display: flex;
     align-items: center;
     gap: 0.625rem;
@@ -1128,18 +1126,29 @@ const groups = [
       display: none;
     }
 
-    .row,
-    .is-plain .row {
-      grid-template-columns: auto 2.25rem minmax(0, 1fr) 0.875rem;
+    .row {
+      grid-template-columns: auto 2.25rem minmax(0, 1fr);
     }
 
     .is-plain .row {
-      grid-template-columns: 2.25rem minmax(0, 1fr) 0.875rem;
+      grid-template-columns: 2.25rem minmax(0, 1fr);
     }
 
     .thumb {
       width: 2.25rem;
       height: 2.25rem;
+    }
+  }
+
+  /* The narrowest of the full player's columns: a name is worth more than its
+     place, which the order already says. */
+  @container (max-width: 13rem) {
+    .rank {
+      display: none;
+    }
+
+    .row {
+      grid-template-columns: 2.25rem minmax(0, 1fr);
     }
   }
 
@@ -1820,6 +1829,24 @@ const groups = [
     }
   }
 
+  /* A PHONE ON ITS SIDE, or a window as low: nearly all of the height is the
+     player's. The viewer's rows left it 140px. */
+  @media (max-height: 30rem) {
+    .songs-full[open] {
+      grid-template-rows: 3.5rem minmax(0, 1fr) 0.5rem;
+    }
+
+    .full-room {
+      width: calc(100% - 2rem);
+      height: 100%;
+      aspect-ratio: auto;
+    }
+
+    .full-close {
+      top: 0.5rem;
+    }
+  }
+
   /* ---------- the full player on a phone: sheets past the frame ---------- */
   /* ITS SHEETS RISE PAST THE FRAME (Juan, 2026-10-29), as Shape grows out
      of the card on a desk: confined to the 4:5 frame they were short and
@@ -1879,6 +1906,34 @@ const groups = [
     transform: none;
     visibility: visible;
     transition: none;
+  }
+
+  /* A small window's: the controls clear of the column's sides, and of the
+     words where there is little height. */
+  @container now (max-width: 17rem) {
+    .songs[data-full]:not([data-narrow]) .transport {
+      gap: 0.625rem;
+    }
+
+    .songs[data-full]:not([data-narrow]) .glyph {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    .songs[data-full]:not([data-narrow]) .glyph.play {
+      width: 3.5rem;
+      height: 3.5rem;
+    }
+  }
+
+  @container now (max-height: 22rem) {
+    .songs[data-full]:not([data-narrow]) .transport {
+      padding-bottom: 6rem;
+    }
+
+    .songs[data-full]:not([data-narrow]) .console {
+      padding-top: 3rem;
+    }
   }
 
   /* As a column it has no card of its own, until something stacks over it. */
@@ -2081,7 +2136,7 @@ const groups = [
   import { djSheet } from '../lib/songs/djSheet';
   import { shapeForm } from '../lib/songs/shapeForm';
   import { prefersReducedMotion } from '../sound-shaper/web/analyser';
-  import { autoDjState, directWhileOn, subscribeAutoDj } from '../sound-shaper/web/djDesk';
+  import { autoDjState, directWhileOn, stopAutoDj, subscribeAutoDj } from '../sound-shaper/web/djDesk';
   import { setWords, t } from '../sound-shaper/web/i18n';
   import {
     next,
@@ -2106,7 +2161,6 @@ const groups = [
     src: string;
     cover?: string;
     scene?: string;
-    thumb?: string;
   };
 
   const root = document.querySelector<HTMLElement>('[data-songs]');
@@ -2300,9 +2354,16 @@ const groups = [
       // ONE THING MOVES AT A TIME: under DJ Juan's lit pads the colours hold
       // still. Both at once left WebKit 5 frames a second (measured 2026-12-15).
       if (dj.isOpen()) return;
+      // Nor for nobody: off the screen, or under a phone's sheet.
+      if (!inView || (root.hasAttribute('data-narrow') && root.dataset.sheet)) return;
       flowFrame = requestAnimationFrame(flowTick(performance.now()));
     };
     document.addEventListener('visibilitychange', flow);
+    let inView = true;
+    new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      flow();
+    }).observe(root);
 
     seek.addEventListener('input', () => {
       seeking = true;
@@ -2326,10 +2387,13 @@ const groups = [
       for (const el of root.querySelectorAll<HTMLElement>('.now, .dock, .powered')) el.inert = !!name;
       side.inert = name === 'shape' || (narrow && name !== 'songs');
       sheet.inert = name !== 'shape' && !wide();
+      // In a column of its own, DJ Juan's covers that column and nothing else.
+      dj.root.toggleAttribute('aria-modal', false);
       if (wide()) {
         sheet.removeAttribute('role');
         sheet.removeAttribute('aria-modal');
       } else {
+        dj.root.setAttribute('aria-modal', 'true');
         sheet.setAttribute('role', 'dialog');
         sheet.setAttribute('aria-modal', 'true');
       }
@@ -2381,7 +2445,10 @@ const groups = [
     const replace = () => {
       if (!placing) placing = requestAnimationFrame(() => ((placing = 0), place()));
     };
+    let opening = 0;
     const showShape = (on: boolean) => {
+      // Closed before the frame it opens on: it would open with nothing to close it.
+      cancelAnimationFrame(opening);
       const floating = on && !root.hasAttribute('data-narrow');
       if (on) {
         if (floating) {
@@ -2395,7 +2462,7 @@ const groups = [
           sheet.removeAttribute('style');
         }
         // The next frame, so it opens from its resting state.
-        requestAnimationFrame(() => {
+        opening = requestAnimationFrame(() => {
           sheet.classList.add('is-open');
           if (floating) holdPage(true);
         });
@@ -2419,6 +2486,14 @@ const groups = [
       e.preventDefault();
       e.stopPropagation();
       setSheet(null);
+    });
+
+    // Floating over the page, Esc is its wherever the focus has gone: a click on
+    // the dark round it leaves the focus on nothing.
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !sheet.classList.contains('is-floating')) return;
+      if (dj.isOpen()) closeDj();
+      else if (root.dataset.sheet) setSheet(null);
     });
 
     // ----- the Shape sheet, and DJ Juan's over it -----
@@ -2507,6 +2582,7 @@ const groups = [
       // Shape opens on Shape, whatever was over it last.
       if (name !== 'shape' && dj.isOpen()) dj.set(false);
       drawn();
+      flow();
       if (name) {
         opener = openers.find(o => o.dataset.open === name) ?? null;
         // It is hidden until the frame it opens on, and nothing hidden takes focus.
@@ -2543,6 +2619,8 @@ const groups = [
     // A phone turned sideways can widen it: the list's part is resettled.
     new ResizeObserver(() => {
       seat();
+      // Columns have no sheet to be open: left so, it kept the cover out of reach.
+      if (wide() && root.dataset.sheet) setSheet(null);
       sync((root.dataset.sheet as Sheet) ?? null);
     }).observe(root);
 
@@ -2615,6 +2693,8 @@ const groups = [
         awake = true;
         wake();
       } else {
+        // He goes too: back on this card, the shape is the visitor's own.
+        stopAutoDj();
         pause();
         if (root.dataset.sheet) setSheet(null);
       }
@@ -2699,7 +2779,8 @@ const groups = [
     // Esc closes a sheet first, the player only after.
     full.addEventListener('cancel', e => {
       e.preventDefault();
-      if (root.dataset.sheet) setSheet(null);
+      if (dj.isOpen()) closeDj();
+      else if (root.dataset.sheet) setSheet(null);
       else shutFull();
     });
     full.querySelector('[data-full-close]')!.addEventListener('click', shutFull);

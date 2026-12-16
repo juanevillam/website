@@ -316,7 +316,7 @@ const hz = (n: number) => (n >= 1000 ? `${n / 1000} kHz` : `${n} Hz`);
 
   .sheet button.cell:focus-visible,
   .sheet .picker:has(:focus-visible) {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--ink);
     outline-offset: -2px;
     border-radius: 1.4375rem;
   }
@@ -581,7 +581,7 @@ const hz = (n: number) => (n >= 1000 ? `${n / 1000} kHz` : `${n} Hz`);
   }
 
   .sheet .tabs-scroller button:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--ink);
     outline-offset: -2px;
   }
 

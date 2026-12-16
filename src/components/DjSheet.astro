@@ -44,6 +44,7 @@ import { DJ_FAMILIES } from '@app/lib/autoDj/setLibrary';
         <span class="dj-tempo" data-dj-tempo hidden><span></span><small>BPM</small></span>
       </span>
       <p data-dj-line></p>
+      <span class="sr" aria-live="polite" data-dj-said></span>
     </div>
     <div class="dj-families" data-dj-families aria-hidden="true">
       {DJ_FAMILIES.map(family => <span><T k={`player.dj.family.${family}` as UIKey} /></span>)}
@@ -195,6 +196,12 @@ import { DJ_FAMILIES } from '@app/lib/autoDj/setLibrary';
     opacity: 0.55;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .dj-sheet .glass-pill button.is-pressed {
+      scale: 1;
+    }
+  }
+
   @media (hover: hover) {
     .dj-sheet .glass-pill button:not(:disabled):hover {
       background: rgb(255 255 255 / 0.1);
@@ -287,10 +294,12 @@ import { DJ_FAMILIES } from '@app/lib/autoDj/setLibrary';
 
   .dj-readout p {
     grid-column: 1 / -1;
+    display: -webkit-box;
     margin: 0.1875rem 0 0;
     overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    -webkit-box-orient: vertical;
+    /* Spanish asks for two lines in the full player's column. */
+    -webkit-line-clamp: 2;
   }
 
   .dj-families {
@@ -431,7 +440,7 @@ import { DJ_FAMILIES } from '@app/lib/autoDj/setLibrary';
   }
 
   .dj-pad:focus-visible .dj-plate {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--ink);
     outline-offset: 1px;
   }
 

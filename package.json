@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "typecheck": "node ../scripts/sync-shaper-website.mjs --check && astro check",
+    "typecheck": "npm run check:shaper && astro check",
     "arcade": "node scripts/sync-arcade.mjs",
     "tridi": "node scripts/sync-tridi.mjs",
     "likes": "node scripts/sync-likes.mjs",
@@ -16,9 +16,9 @@
     "backup": "node scripts/backup-media.mjs",
     "narration": "node scripts/narration-status.mjs",
     "format": "prettier --write .",
-    "songs": "node ../scripts/sync-shaper-website.mjs && node scripts/sync-songs.mjs",
-    "shaper": "node ../scripts/sync-shaper-website.mjs",
-    "check:shaper": "node ../scripts/sync-shaper-website.mjs --check",
+    "songs": "npm run shaper && node scripts/sync-songs.mjs",
+    "shaper": "node scripts/shaper.mjs",
+    "check:shaper": "node scripts/shaper.mjs --check",
     "highlighter": "node scripts/sync-highlighter-shots.mjs"
   },
   "dependencies": {

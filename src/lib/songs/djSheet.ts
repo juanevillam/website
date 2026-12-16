@@ -25,6 +25,7 @@ import {
   djReadout,
   endSweep,
   LONG_WAIT_MS,
+  padName,
   runSweep,
 } from '../../sound-shaper/web/ui/djWords';
 import { handPads } from '../../sound-shaper/web/ui/padHand';
@@ -115,6 +116,11 @@ export const djSheet = (sheet: HTMLElement, onClose: () => void) => {
     bpm.hidden = tempo === null;
     bpm.firstElementChild!.textContent = String(tempo ?? '');
     $('[data-dj-line]').textContent = line;
+    // Spoken: what plays, and not what a pointer is passing over.
+    const said = $('[data-dj-said]');
+    const on = active();
+    const now = on === null ? '' : dj.status === 'failed' ? line : padName(on);
+    if (said.textContent !== now) said.textContent = now;
     heads.forEach((head, column) =>
       head.classList.toggle(
         'is-on',
@@ -163,14 +169,9 @@ export const djSheet = (sheet: HTMLElement, onClose: () => void) => {
     if (!grid) return;
     grid.setAttribute('aria-label', t('player.dj.choose'));
     for (const set of DJ_SETS)
-      grid.querySelector(`[data-id="${set.id}"]`)!.setAttribute(
-        'aria-label',
-        t('player.dj.pad', {
-          n: String(set.id),
-          name: set.name,
-          family: t(`player.dj.family.${set.family}`),
-        }),
-      );
+      grid
+        .querySelector(`[data-id="${set.id}"]`)!
+        .setAttribute('aria-label', padName(set.id));
   };
 
   /** A long name steps down until it fits its column, as the app's does. */
@@ -249,7 +250,11 @@ export const djSheet = (sheet: HTMLElement, onClose: () => void) => {
       });
     follow();
   });
-  $('[data-dj-stop]').addEventListener('click', stopAutoDj);
+  $('[data-dj-stop]').addEventListener('click', () => {
+    // Stopped, this one switches off, and the focus would fall to nothing.
+    $('[data-dj-shuffle]').focus({ preventScroll: true });
+    stopAutoDj();
+  });
   $('[data-dj-close]').addEventListener('click', onClose);
 
   let scrolls: boolean | null = null;

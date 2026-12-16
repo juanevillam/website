@@ -99,7 +99,7 @@ const feedWaves = () => {
     waves.minDecibels = -85;
     waves.maxDecibels = -25;
     waves.smoothingTimeConstant = 0.72;
-    addSound({ analyser: waves, playing: () => state.playing });
+    addSound({ analyser: waves, playing: () => !!element && !element.paused });
   }
   tap.analyser.connect(waves);
 };
@@ -139,6 +139,8 @@ const load = (sound: Sound) => {
     if (!mine()) return;
     const { mode, on } = autoDjState();
     if (on && mode === 'sound') void cueSound(sound, 0);
+    // The last song ends the list, as in the app: it parks at its start.
+    else if (!on && state.queue.at(-1)?.id === sound.id) load(sound);
     else step(1);
   });
 
