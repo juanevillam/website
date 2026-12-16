@@ -130,7 +130,7 @@ const videoScene = tabbed ? sceneAttr(await sceneOf(videos.map(videoThumb))) : u
                 aria-label={post.caption.en}
               >
                 <img
-                  src={post.cover}
+                  data-tile={post.cover}
                   alt={post.caption.en}
                   loading="lazy"
                   decoding="async"

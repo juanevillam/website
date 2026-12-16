@@ -35,7 +35,7 @@ const mostlyVertical = videos.filter(v => v.vertical).length > videos.length / 2
         <a class:list={['w-tile w-video', v.vertical && 'is-vertical']} href={videoUrl(v)} target="_blank" rel="noopener noreferrer">
           <span class="w-shot">
             <img
-              src={videoThumb(v)}
+              data-tile={videoThumb(v)}
               alt=""
               loading="lazy"
               decoding="async"

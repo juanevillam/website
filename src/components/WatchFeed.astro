@@ -108,7 +108,7 @@ const GOOGLE_CLIENT_ID =
                       <span class="w-art" aria-hidden="true">
                         {c.avatar ? (
                           <img
-                            src={channelArt(c)}
+                            data-tile={channelArt(c)}
                             alt=""
                             loading="lazy"
                             decoding="async"
@@ -139,7 +139,7 @@ const GOOGLE_CLIENT_ID =
                       </span>
                       <span class="w-row-art" aria-hidden="true">
                         <img
-                          src={t.art}
+                          data-tile={t.art}
                           alt=""
                           loading="lazy"
                           decoding="async"

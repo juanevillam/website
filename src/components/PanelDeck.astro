@@ -60,6 +60,9 @@ type Props = {
 };
 
 const { id, title, items, focus, share, start } = Astro.props;
+// More of Me is a page of its own, and its name is the page's; the landing has
+// the wordmark for that.
+const Title = share === 'likes' ? 'h1' : 'h2';
 const pathOf = (p: DeckItem) =>
   share === 'events' ? eventPath(p) : share === 'likes' ? likePath(p) : workPath(p);
 const focusCard = focus ? items.findIndex(p => p.id === focus) : -1;
@@ -141,9 +144,9 @@ for (const p of items)
 >
   {
     title && (
-      <h2 id={`${id}-title`} class="inner label eyebrow">
+      <Title id={`${id}-title`} class="inner label eyebrow">
         <T k={title} />
-      </h2>
+      </Title>
     )
   }
 
@@ -1218,6 +1221,15 @@ for (const p of items)
         v.removeAttribute('data-poster');
       }
     };
+    // A FEED'S PICTURES WAIT FOR ITS CARD (`data-tile`): four feeds stand behind
+    // the one in front, and "lazy" loads what is near the window, seen or not.
+    // Opening Cosmos fetched 6.8 MB of the others (2026-12-16).
+    const wakeFeed = (card?: HTMLElement) => {
+      for (const img of card?.querySelectorAll<HTMLImageElement>('img[data-tile]') ?? []) {
+        img.src = img.dataset.tile!;
+        img.removeAttribute('data-tile');
+      }
+    };
     const wakeCard = (card?: HTMLElement) => {
       if (!card) return;
       for (const cell of card.querySelectorAll<HTMLElement>('.photo-cell')) {
@@ -1241,6 +1253,7 @@ for (const p of items)
           wakeCard(cards[(current + 1) % cards.length]);
           wakeCard(cards[(current - 1 + cards.length) % cards.length]);
         }
+        wakeFeed(cards[current]);
         // A frame later: the first call comes while `deck` is still being
         // made.
         if (ready) standAnchor();
@@ -1276,6 +1289,12 @@ for (const p of items)
       },
     });
     ready = true;
+    // Somebody is about to turn it: the feeds either side start now, so the next
+    // one is not empty when it lands.
+    const nextFeeds = () =>
+      [1, cards.length - 1].forEach(by => wakeFeed(cards[(deck.current + by) % cards.length]));
+    for (const sign of ['pointerover', 'touchstart', 'focusin'])
+      carousel.addEventListener(sign, nextFeeds, { passive: true });
 
     // An easter egg's link (lib/eggs) asks for one card of this deck.
     document.addEventListener('deck:show', e => {
@@ -1523,8 +1542,9 @@ for (const p of items)
     if (section) {
       const warmPictures = () => {
         cards.forEach(wakeCard);
+        // Not a feed's, which are many and have a scroll of their own.
         for (const img of section.querySelectorAll<HTMLImageElement>('img[loading="lazy"]'))
-          img.loading = 'eager';
+          if (!img.closest('.ig-tile, .w-tile, .w-row')) img.loading = 'eager';
       };
       new IntersectionObserver(
         ([e], io) => {
