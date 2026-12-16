@@ -1,5 +1,5 @@
 import type { DjStage } from '@app/lib/autoDj/director';
-import { GRID_MIN_HEIGHT, padFill } from '@app/lib/autoDj/pads';
+import { padFill } from '@app/lib/autoDj/pads';
 import type { ActiveAutoDjMode } from '@app/lib/autoDj/plan';
 import {
   DJ_COLUMNS,
@@ -69,6 +69,7 @@ const makeGrid = () => {
 export const djSheet = (sheet: HTMLElement, onClose: () => void) => {
   const $ = <E extends HTMLElement = HTMLElement>(s: string) =>
     sheet.querySelector<E>(s)!;
+  const body = $('[data-dj-body]');
   const room = $('[data-dj-room]');
   const heads = [
     ...$('[data-dj-families]').querySelectorAll<HTMLElement>(':scope > span'),
@@ -254,11 +255,11 @@ export const djSheet = (sheet: HTMLElement, onClose: () => void) => {
   let scrolls: boolean | null = null;
   const hand = () => {
     if (!grid || !stage) return;
-    const now = room.clientHeight < GRID_MIN_HEIGHT;
+    // Too short for all of it: it scrolls, so up and down are the scroll's.
+    const now = body.scrollHeight > body.clientHeight + 1;
     if (now === scrolls) return;
     scrolls = now;
     letGo();
-    room.classList.toggle('scrolls', now);
     grid.classList.toggle('scrolls', now);
     letGo = handPads(grid, {
       onClose,
@@ -307,7 +308,9 @@ export const djSheet = (sheet: HTMLElement, onClose: () => void) => {
       answered = '';
       name();
       hand();
+      body.scrollTop = 0;
       observer.observe(room);
+      observer.observe(body);
       fitHeads();
       follow();
     },

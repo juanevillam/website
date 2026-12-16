@@ -266,6 +266,8 @@ const groups = [
 
   <script type="application/json" data-words is:inline set:html={JSON.stringify(words)} />
 
+  <div class="sheet-dim" data-sheet-dim aria-hidden="true"></div>
+
   <!-- THE SHAPE SHEET rises over the player and leaves it playing; DJ Juan's
        stacks over it. -->
   <div class="sheet" data-sheet role="dialog" aria-modal="true" aria-labelledby="shape-title">
@@ -378,9 +380,8 @@ const groups = [
 
   /* ---------- the frame: the artwork, the list beside it ---------- */
   /* SHARES (Juan, 2026-11-05): the song leads. On the card the playing
-     sound takes 5 and the list 4; full screen the song 5, the list 4 and
-     the Shape form 4 — the list was 5 of each (2026-11-04) and read as
-     the widest thing on a player whose subject is what is playing. */
+     sound takes 5 and the list 4: the list was the widest thing on a player
+     whose subject is what is playing. Full screen has its own, below. */
 
   .frame {
     position: relative;
@@ -617,6 +618,10 @@ const groups = [
     height: 0;
     border: 0;
     background: transparent;
+  }
+
+  .seek {
+    transform-origin: left;
   }
 
   .seek:focus-visible {
@@ -974,7 +979,7 @@ const groups = [
 
   /* THE COLUMNS MEET AT A HAIRLINE (Juan, 2026-11-05): sharp, square, one
      1px line in the site's own --hairline, matching Sound Shaper Web and
-     Book Highlighter across both the 2-column card and the 3-column full
+     Book Highlighter across both the card and the full
      player. */
   .songs:not([data-narrow]) .side {
     border-left: 1px solid var(--hairline);
@@ -1238,7 +1243,7 @@ const groups = [
   .sheet.is-floating {
     position: fixed;
     inset: auto;
-    z-index: 20;
+    z-index: 42;
     border-radius: calc(1.25rem * var(--corner-scale));
     corner-shape: var(--corner-curve);
     box-shadow:
@@ -1279,10 +1284,29 @@ const groups = [
       opacity var(--dur-turn) var(--ease);
   }
 
-  .songs[data-sheet] .frame > :not(.side, .foot-bar),
-  .songs[data-sheet] .foot-bar > *,
-  .songs[data-sheet='shape']:not([data-narrow]) .side {
+  .songs[data-narrow][data-sheet] .frame > :not(.side, .foot-bar),
+  .songs[data-narrow][data-sheet] .foot-bar > *,
+  .songs[data-full][data-sheet='shape']:not([data-narrow], [data-roomy]) :is(.side, .dock) {
     opacity: 0.55;
+  }
+
+  /* WHAT THE FLOATING SHEET STANDS OVER is the whole page, dimmed as one by the
+     same dark the site's dialogs have behind them. */
+  .sheet-dim {
+    position: fixed;
+    inset: 0;
+    z-index: 41;
+    background: rgb(0 0 0 / 0.6);
+    opacity: 0;
+    transition: opacity var(--dur-turn) var(--ease);
+  }
+
+  .sheet-dim.is-on {
+    opacity: 1;
+  }
+
+  .sheet-dim:not(.is-on) {
+    pointer-events: none;
   }
 
   /* ---------- a phone's upright screen ---------- */
@@ -1448,6 +1472,7 @@ const groups = [
     .sheet.is-open,
     .sheet.is-floating,
     .sheet.is-floating.is-open,
+    .sheet-dim,
     .songs[data-narrow] .side,
     .songs[data-narrow][data-sheet='songs'] .side,
     .seek::-webkit-slider-runnable-track {
@@ -1723,11 +1748,14 @@ const groups = [
     }
   }
 
+  /* WIDER THAN THE VIEWER'S (Juan, 2026-12-15): the same height, with room for
+     three columns. */
   .full-room {
+    --room-h: calc(100dvh - 8.5rem - 0.9375rem * 2.8);
     grid-row: 2;
     position: relative;
-    width: min(100vw - 12rem, (100dvh - 8.5rem - 0.9375rem * 2.8) * 3 / 2);
-    aspect-ratio: 3 / 2;
+    width: min(100vw - 4rem, var(--room-h) * 2);
+    height: var(--room-h);
     align-self: center;
     overflow: hidden;
     border: 1px solid var(--hairline);
@@ -1780,7 +1808,6 @@ const groups = [
     .full-room {
       width: calc(100% - 2rem);
       height: calc(100dvh - 10rem - 1rem - 0.9375rem * 2.8);
-      aspect-ratio: auto;
     }
   }
 
@@ -1819,57 +1846,79 @@ const groups = [
     padding-bottom: calc(2rem + env(safe-area-inset-bottom));
   }
 
-  /* ---------- the full player on a desk: three columns ---------- */
-  /* WITH THE ROOM OF A FULL SCREEN, NOTHING IS A SHEET (Juan, 2026-10-29):
-     the cover, the list and the Shape form stand side by side — what the
-     song is, what comes next, how it sounds — at 4 : 5 : 3 (Juan,
-     2026-11-04; equal thirds before), the list widest and the form least. The form is the same sheet,
-     seated in the frame (the script) and drawn as a column: no grabber,
-     no close, no rise; the list takes its title bar back, so both columns
-     are named. The dock's only job was opening Shape, so it goes. */
-  .songs[data-full]:not([data-narrow]) .frame {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr);
+  /* ---------- the full player on a desk ---------- */
+  /* ONE COLUMN FOR EACH THING, as Sound Shaper Web has them (Juan,
+     2026-12-15): the song, the list, and Shape, which GROWS in when it is
+     opened and goes back when it is closed. The player gives up the room; the
+     list and Shape keep one width, so nothing in them moves. Always there, it
+     was too narrow; as one of two halves, too wide. */
+  .songs[data-full][data-roomy] .frame {
+    --list-w: clamp(20rem, 30cqw, 28rem);
+    --shape-w: clamp(22rem, 32cqw, 28rem);
+    grid-template-columns: minmax(0, 1fr) var(--list-w) 0rem;
     grid-template-areas: 'now side shape';
   }
 
-  .songs[data-full]:not([data-narrow]) .sheet {
+  .songs[data-full][data-roomy][data-sheet='shape'] .frame {
+    grid-template-columns: minmax(0, 1fr) var(--list-w) var(--shape-w);
+  }
+
+  .songs[data-full][data-roomy] .sheet {
     grid-area: shape;
     position: relative;
     inset: auto;
     z-index: auto;
-    min-width: 0;
+    width: var(--shape-w);
     min-height: 0;
+    border-left: 1px solid var(--hairline);
     border-radius: 0;
     background: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     box-shadow: none;
     transform: none;
-    visibility: visible;
+    transition: visibility 0s linear 600ms;
+  }
+
+  .songs[data-full][data-roomy] .sheet.is-open {
     transition: none;
   }
 
-  .songs[data-full]:not([data-narrow]) .side,
-  .songs[data-full]:not([data-narrow]) .sheet {
-    border-left: 1px solid var(--hairline);
+  /* THE MOVE IS SLIDES ALONE (`slideColumns`, the script): laid out anew on
+     every frame it ran at 20 a second. What is behind the song keeps the width
+     it has with Shape closed, from the edge that never moves, and the column
+     is cut to its size by a clip that moves with the list. */
+  .songs[data-full][data-roomy] .now {
+    overflow: visible;
+    clip-path: inset(0);
   }
 
-  .songs[data-full]:not([data-narrow]) .list-bar {
-    display: grid;
+  .songs[data-full][data-roomy] :is(.art-fill, .console),
+  .songs[data-full][data-roomy] .transport::before {
+    right: auto;
+    width: calc(100cqw - var(--list-w));
   }
 
-  .songs[data-full]:not([data-narrow]) :global(.sheet > .bar .grabber),
-  .songs[data-full]:not([data-narrow]) .side .grabber,
-  .songs[data-full]:not([data-narrow]) :global(.dj-sheet .grabber),
-  .songs[data-full]:not([data-narrow]) :global(.sheet > .bar .close),
-  .songs[data-full]:not([data-narrow]) .side .close,
-  .songs[data-full]:not([data-narrow]) .dock {
+  /* Its glass, drawn again for every step of the slide, cost a frame in three,
+     and all but none of it shows through. */
+  .songs[data-full][data-roomy] .dock {
+    background: rgb(30 30 30 / 0.96);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .songs[data-full][data-roomy][data-sheet='shape'] .console {
+    padding-right: calc(var(--shape-w) + 1.25rem);
+  }
+
+  /* With no room for a third column, Shape rises over the list alone, and the
+     song stays in reach. */
+  .songs[data-full]:not([data-narrow], [data-roomy]) .sheet {
+    grid-area: side;
+  }
+
+  .songs[data-full]:not([data-narrow]) :global(.sheet .grabber) {
     display: none;
-  }
-
-  /* With no dock over its foot, the list needs only a little air there. */
-  .songs[data-full]:not([data-narrow]) .list {
-    padding-bottom: 1rem;
   }
 
   /* ---------- the mark: two short lines ---------- */
@@ -2094,6 +2143,8 @@ const groups = [
     // ----- narrow: a phone's upright screen -----
     new ResizeObserver(([e]) => {
       root.toggleAttribute('data-narrow', e.contentRect.width < 576);
+      // Room for the player, the list and Shape, side by side.
+      root.toggleAttribute('data-roomy', e.contentRect.width >= 928);
     }).observe(root);
 
     // ----- the covers load with the card -----
@@ -2274,16 +2325,19 @@ const groups = [
     // ----- the sheets -----
     let opener: HTMLButtonElement | null = null;
     type Sheet = 'shape' | 'songs' | null;
-    // The full player on a desk: the Shape sheet is a column of its own.
+    // The full player on a desk: Shape is its third column, or, where there is
+    // no room for three, a sheet over the list alone.
     const wide = () => root.hasAttribute('data-full') && !root.hasAttribute('data-narrow');
+    const roomy = () => wide() && root.hasAttribute('data-roomy');
     const sync = (name: Sheet) => {
       openers.forEach(o => o.setAttribute('aria-expanded', String(o.dataset.open === name)));
       const narrow = root.hasAttribute('data-narrow');
       // What a sheet covers is out of reach while it is up.
-      for (const el of root.querySelectorAll<HTMLElement>('.now, .dock, .powered')) el.inert = !!name;
-      side.inert = name === 'shape' || (narrow && name !== 'songs');
-      sheet.inert = name !== 'shape' && !wide();
-      if (wide()) {
+      for (const el of root.querySelectorAll<HTMLElement>('.now, .dock, .powered'))
+        el.inert = !!name && !roomy() && !(wide() && el.matches('.now'));
+      side.inert = (name === 'shape' && !roomy()) || (narrow && name !== 'songs');
+      sheet.inert = name !== 'shape';
+      if (roomy()) {
         sheet.removeAttribute('role');
         sheet.removeAttribute('aria-modal');
       } else {
@@ -2318,38 +2372,51 @@ const groups = [
         height: `${h}px`,
       });
     };
+    // THE PAGE WAITS UNDER IT (Juan, 2026-12-15: it scrolled to the footer
+    // with the sheet still open): dimmed, still, and out of reach.
+    const dim = root.querySelector<HTMLElement>('[data-sheet-dim]')!;
+    let held: HTMLElement[] = [];
+    const holdPage = (on: boolean) => {
+      dim.classList.toggle('is-on', on);
+      document.documentElement.style.overflow = on ? 'hidden' : '';
+      for (const el of held) el.inert = false;
+      held = on
+        ? [...document.body.children].filter(
+            (el): el is HTMLElement => el instanceof HTMLElement && !el.inert && el !== sheet && el !== dim,
+          )
+        : [];
+      for (const el of held) el.inert = true;
+    };
+    dim.addEventListener('click', () => setSheet(null));
     let placing = 0;
     const replace = () => {
       if (!placing) placing = requestAnimationFrame(() => ((placing = 0), place()));
     };
     const showShape = (on: boolean) => {
-      const floating = on && !root.hasAttribute('data-narrow');
+      const floating = on && !root.hasAttribute('data-narrow') && !wide();
       if (on) {
         if (floating) {
-          document.body.append(sheet);
+          document.body.append(dim, sheet);
           sheet.classList.add('is-floating');
           place();
-          addEventListener('scroll', replace, { passive: true });
           addEventListener('resize', replace, { passive: true });
         } else {
-          root.append(sheet);
+          if (!wide()) root.append(sheet);
           sheet.classList.remove('is-floating');
           sheet.removeAttribute('style');
         }
         // The next frame, so it opens from its resting state.
-        requestAnimationFrame(() => sheet.classList.add('is-open'));
+        if (roomy()) sheet.classList.add('is-open');
+        else requestAnimationFrame(() => {
+          sheet.classList.add('is-open');
+          if (floating) holdPage(true);
+        });
       } else {
         sheet.classList.remove('is-open');
-        removeEventListener('scroll', replace);
+        if (held.length) holdPage(false);
         removeEventListener('resize', replace);
       }
     };
-    // A click outside the lifted sheet closes it, as a tap outside does.
-    document.addEventListener('pointerdown', e => {
-      if (root.dataset.sheet !== 'shape' || !sheet.classList.contains('is-floating')) return;
-      const t = e.target as Node;
-      if (!sheet.contains(t) && !openers.some(o => o.contains(t))) setSheet(null);
-    });
     sheet.addEventListener('keydown', e => {
       // The deck turns on arrow keys; in here they are the controls'.
       if (e.key.startsWith('Arrow')) e.stopPropagation();
@@ -2359,8 +2426,9 @@ const groups = [
         closeDj();
         return;
       }
-      // Seated as a column, Esc is the full player's.
       if (e.key !== 'Escape' || !root.dataset.sheet) return;
+      // The full player's dialog would take it too, and close.
+      e.preventDefault();
       e.stopPropagation();
       setSheet(null);
     });
@@ -2402,7 +2470,7 @@ const groups = [
     djRow.addEventListener('click', openDj);
     /** The form draws only while it is in front of somebody. */
     function drawn() {
-      form.show((wide() || root!.dataset.sheet === 'shape') && !dj.isOpen());
+      form.show(root!.dataset.sheet === 'shape' && !dj.isOpen());
     }
 
     // A PHONE'S SHEETS GO DOWN WITH A FINGER, by their bar, as the app's do;
@@ -2442,7 +2510,41 @@ const groups = [
       bar.addEventListener('touchcancel', () => drop(false));
     }
 
-    const setSheet = (name: Sheet) => {
+    /**
+     * SHAPE'S COLUMN COMES AND GOES as Sound Shaper Web's does, in its 380 ms
+     * and on iOS's curve. The columns are laid out once, where they end, and
+     * everything that moved slides there from where it was.
+     */
+    const slideColumns = (change: () => void) => {
+      const song = $('.now');
+      const before = song.offsetWidth;
+      const bar = seek.offsetWidth;
+      change();
+      const by = before - song.offsetWidth;
+      if (!by || prefersReducedMotion()) return;
+      const slide = (el: HTMLElement, from: Keyframe, to: Keyframe) => {
+        el.getAnimations().forEach(a => a.id === 'columns' && a.cancel());
+        const move = el.animate([from, to], { id: 'columns', duration: 380, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+        // The new layout takes the first frame to draw: it waits where it was.
+        move.pause();
+        requestAnimationFrame(() => requestAnimationFrame(() => move.playState === 'paused' && move.play()));
+      };
+      for (const el of [side, $('.dock'), sheet, $('[data-now-total]')])
+        slide(el, { translate: `${by}px` }, { translate: '0px' });
+      slide(song, { clipPath: `inset(0 ${-by}px 0 0)` }, { clipPath: 'inset(0)' });
+      // The cover is as large as its column lets it be, in the middle of it.
+      const size = (width: number) => Math.min(width, song.offsetHeight);
+      slide(
+        $('.art'),
+        { translate: `${by / 2}px`, scale: size(before) / size(before - by) },
+        { translate: '0px', scale: 1 },
+      );
+      for (const el of root.querySelectorAll<HTMLElement>('.glyph'))
+        slide(el, { translate: `${by / 2}px` }, { translate: '0px' });
+      slide(seek, { scale: `${bar / seek.offsetWidth} 1` }, { scale: '1 1' });
+    };
+    const setSheet = (name: Sheet) => (roomy() ? slideColumns(() => putSheet(name)) : putSheet(name));
+    const putSheet = (name: Sheet) => {
       if (name) root.dataset.sheet = name;
       else delete root.dataset.sheet;
       showShape(name === 'shape');
@@ -2457,7 +2559,13 @@ const groups = [
         requestAnimationFrame(() => requestAnimationFrame(() => title.focus({ preventScroll: true })));
       } else opener?.focus({ preventScroll: true });
     };
-    openers.forEach(o => o.addEventListener('click', () => setSheet(o.dataset.open as 'shape' | 'songs')));
+    openers.forEach(o =>
+      o.addEventListener('click', () => {
+        const name = o.dataset.open as 'shape' | 'songs';
+        // Its column leaves the button in reach: there it closes it too.
+        setSheet(root.dataset.sheet === name ? null : name);
+      }),
+    );
     root.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => setSheet(null)));
     root.addEventListener('keydown', e => {
       if (e.key !== 'Escape' || !root.dataset.sheet) return;
@@ -2467,14 +2575,15 @@ const groups = [
       e.stopPropagation();
       setSheet(null);
     });
-    // THE SHAPE COLUMN: in the full player on a desk the sheet is seated in
-    // the frame's grid, beside the cover and the list; anywhere else it is
+    // In the full player on a desk the sheet is seated in the frame's grid,
+    // where the list is; anywhere else it is
     // the player's again (lifted to the page while it floats).
     const frame = $('.frame');
     const seat = () => {
       if (wide()) {
         if (sheet.parentElement === frame) return;
-        sheet.classList.remove('is-floating', 'is-open');
+        sheet.classList.remove('is-floating');
+        sheet.classList.toggle('is-open', root.dataset.sheet === 'shape');
         sheet.removeAttribute('style');
         frame.append(sheet);
         drawn();
@@ -2599,7 +2708,7 @@ const groups = [
       clearTimeout(shuttingFull);
       fullOpener = from;
       // A Shape sheet floating over the page closes: on a desk it is a
-      // column of the full player.
+      // half of the full player.
       if (root.dataset.sheet) setSheet(null);
       if (!full.open) {
         cardStandIn = root.cloneNode(true) as HTMLElement;

@@ -354,9 +354,26 @@ difference. Never edit a copy: change it in `sound-shaper/`, then sync.
 
 What is drawn here is ours, at 15/17 of the app's size: `ShapeForm.astro`,
 `DjSheet.astro` and `Segments.astro`, moved by `lib/songs/*`. DJ Juan's sheet
-stacks inside Shape's, wherever that one stands: floating over the card on a
-desk, a column of the full player, or a phone's sheet. A phone's sheets go down
-with a finger, by their bar, and his from any pad.
+stacks inside Shape's, wherever that one stands (Juan, 2026-12-15):
+
+- **On the card, a desk's:** it floats over the page, and THE PAGE WAITS UNDER
+  IT: dimmed whole by the dialogs' own dark, held still (it used to scroll to the
+  footer with Shape still open), and inert.
+- **The full player on a desk is Sound Shaper Web's three columns**, one for each
+  thing: the song, the list, and Shape, which grows in when opened and goes back
+  when closed, in 380 ms. The room is wider than the photo viewer's for it.
+  Always there, Shape was too narrow; as one of two halves, too wide. The move is
+  transforms alone (`slideColumns`), because laying it out on every frame ran at
+  20 a second. Under 928px of player there is no room for three, and Shape rises
+  over the list instead.
+- **A phone's:** sheets, which go down with a finger by their bar, and his from
+  any pad.
+- **His pads are never cut.** They take the height that is left, a mouse's down
+  to 26px a row; shorter than that, his whole sheet scrolls, This Song and All
+  Songs with it. The air over the pads' heads and under the pads is one number
+  (`--air`).
+
+The rest of it:
 
 - **Nothing is fetched until it is wanted.** A Style reads the playing song and
   the next one, for their tempo; DJ Juan reads the playing one, or all of them
