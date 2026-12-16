@@ -668,6 +668,17 @@ const hz = (n: number) => (n >= 1000 ? `${n / 1000} kHz` : `${n} Hz`);
     min-height: 3.25rem;
   }
 
+  /* Its rows are the app's own size there, and so are its corners: at the desk's
+     23 a row alone stopped short of a capsule. */
+  .songs[data-narrow] .sheet .card {
+    border-radius: calc(1.625rem * var(--corner-scale));
+  }
+
+  .songs[data-narrow] .sheet .card:has(> .cell:only-child),
+  .songs[data-narrow] .sheet .card:has(> .more[inert]) {
+    border-radius: 1.625rem;
+  }
+
   .songs[data-narrow] .sheet .slider::-webkit-slider-thumb {
     width: 2.3125rem;
     height: 1.5rem;

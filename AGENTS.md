@@ -388,7 +388,11 @@ The rest of it:
   in All Songs (~70 MB the first time). Only each song's map is kept, in
   `localStorage`.
 - **The covers' drifting colours hold still under his pads**: both at once left
-  WebKit 5 frames a second in the full player; one at a time it keeps 60.
+  WebKit 5 frames a second in the full player; one at a time it keeps 60. And
+  ONLY THE COVER SHOWING IS DRAWN: the one that has faded out is `visibility:
+  hidden`, or its blurred copies go on turning unseen. They did, the full player
+  ran at 15 frames in Safari, and every fade of the buttons was a blink (Juan,
+  2026-12-16). The copies are drawn at a quarter of their size and enlarged.
 - **The songs are AAC, re-encoded from the app's MP3s**, so a few are read a
   little differently there: 26 of 31 agree to the beat, and 5 (HDMI, LEGACY,
   poster boy, SANYA TEKK, Team) take another first bar or tempo. Where no beat
@@ -447,7 +451,8 @@ runbook in the portfolio's `AGENTS.md`, which lists these two files.
 - **The Songs player's Shape sheet is the app's grouped form at 15/17 of its
   size**: rows 46, content 18 in, cards 23, the app's system colors; DJ Juan's
   pads keep the app's own size, a finger's. Change a measure there only with
-  Sound Shaper's own (`sound-shaper/docs/web.md`).
+  Sound Shaper's own (`sound-shaper/docs/web.md`). On a phone its rows AND their
+  corners are the app's own size, 52 and 26.
 - **Every media frame uses the site's `rem` tokens (invariant under browser zoom).** Corner radius is always in `rem` (`--media-radius: 2.5rem` / `--media-radius-flat: 1.25rem` on desktop, `2rem` / `1rem` on mobile `<= 48rem` for screens and cards; `--nar-video-r: 0.75rem` on desktop and `0.625rem` on mobile for the compact `9:16` narration video companion, matching the Songs player's tighter web borders rather than an iOS screen bezel; never `svh`/`vw`, which invert under browser zoom) — paired with `border: 1px solid var(--hairline)`, `background: var(--surface)` and the two-layer shadow (`0 2rem 4rem rgba(0, 0, 0, 0.55), 0 0.5rem 1.25rem rgba(0, 0, 0, 0.4)`).
 - **One face, everywhere** (Juan, 2026-12-09). Every word on the site is
   `--font-sans` (or `--font-mono` for labels). Controls inherit it from the
