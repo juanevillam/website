@@ -48,8 +48,6 @@ export const applyOrder = <T>(
 
 export const savedEventOrder = (id: string) => saved.events?.[id];
 export const savedPhotoOrder = (id: string) => saved.photos?.[id];
-export const savedCosmosOrder = () => saved.cosmos;
 
 export const savedEventRemoved = (id: string) => saved.removed?.events?.[id] ?? [];
 export const savedPhotoRemoved = (id: string) => saved.removed?.photos?.[id] ?? [];
-export const savedCosmosRemoved = () => saved.removed?.cosmos ?? [];

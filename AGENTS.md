@@ -60,13 +60,17 @@ with Cloudflare's nameservers. Sound Shaper's legal pages
   the iPhone on the LAN) and `web-prod` (build + preview on :4322).
 - **Verify on a real iPhone** for anything scroll- or motion-coupled: the
   Mac's responsive mode runs on the Mac's GPU and hides compositing cost.
+- **A feed's pictures wait for its card** (`data-tile`, woken by `PanelDeck`,
+  2026-12-16): every feed stands behind the one in front, and `loading="lazy"`
+  loads what is near the window, seen or not. Opening Cosmos fetched 6.8 MB of
+  the others; it is under 1 MB now. A new feed's `<img>` takes `data-tile`.
 - **The page must load light** (Juan, 2026-10-18): measured on the
   production build it fetched 18.8 MB before anyone scrolled; it is ~2.3 MB
   now. Videos never preload ahead — they load when their card plays them;
   pictures ship at the size the page draws (WebP for screenshots, JPEG q80
   for photos). Re-measure with a production build and a throttled phone
   before adding media.
-- The audits are `.agents/skills/web-*/SKILL.md`; their order and the ground
+- The audits are `.claude/commands/web-*.md`; their order and the ground
   rules they share are in [`docs/audit-playbook.md`](docs/audit-playbook.md).
   `/web-release-audit` runs before every deploy.
 
@@ -248,8 +252,7 @@ with Cloudflare's nameservers. Sound Shaper's legal pages
   Takeout export left in `~/Downloads/Takeout`, never in a repo. Takeout
   leaves out Liked videos, so Juan copies them to a private "Liked"
   playlist first — the script's header has the steps. Channels in its
-  `HIDDEN_FROM_LIKES` (his brother's gaming channel) never show among the
-  videos but stay in the subscriptions; channels in its
+  `HIDDEN_FROM_LIKES` never show among the videos but stay in the subscriptions; channels in its
   `HIDDEN_FROM_SUBSCRIPTIONS` (by channel id) stay out of the
   subscriptions, though a video of theirs he liked still shows.
 - **The launch banner** (`LaunchBanner`, over the hero only) announces
@@ -314,8 +317,7 @@ with Cloudflare's nameservers. Sound Shaper's legal pages
     draw its sound (`SongDemo.astro`). The song's line, the welcome's
     "Hear DÁKITI in Sound Shaper" link and the end of the take all open it,
     and the voice carries on after it. Today that is DÁKITI in
-    `shaper.s3.p2` — kept by Juan's call, knowing it is a commercial
-    recording on a public page.
+    `shaper.s3.p2`.
   - **The narrator is one fixed circle and never changes size**, and carries
     no controls of its own. A speed control and ten-second skips folded out
     of it for a day (2026-10-17) and were removed (Juan): the circle plays
@@ -376,6 +378,11 @@ stacks inside Shape's, wherever that one stands (Juan, 2026-12-15):
 
 The rest of it:
 
+- **Turned away, he stops** (2026-12-16): the card gone from the front, the song
+  pauses and DJ Juan hands the shape back. Esc is the front sheet's wherever the
+  focus is, and the last song ends the list, as in the app.
+- **A window under 30rem tall** (a phone on its side) gives the full player
+  nearly all of its height.
 - **Nothing is fetched until it is wanted.** A Style reads the playing song and
   the next one, for their tempo; DJ Juan reads the playing one, or all of them
   in All Songs (~70 MB the first time). Only each song's map is kept, in
@@ -394,10 +401,8 @@ The rest of it:
 - Every claim matches what the product does today — check the code or Juan's
   own words (the narration transcripts are the best source) before writing.
 - Strings live in `src/i18n/ui.ts` only; labels in title case (English),
-  Apple's terms. Salvalo is spelled without an accent. Never mention
-  commissions, investors or company structure for Salvalo; Crol's title stays
-  "Lead Frontend Developer", but he BUILT Crol ERP Móvil — never "led the
-  frontend".
+  Apple's terms. What may and may not be said of his clients and
+  past jobs is in the portfolio's private docs (`docs/internal/`).
 
 ## Brand & UI rules (infer by default — never wait to be told)
 

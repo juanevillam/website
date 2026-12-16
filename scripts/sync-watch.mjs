@@ -15,8 +15,7 @@
  * later unlikes); its `Liked…-videos.csv` is what this reads, in the
  * playlist's own order (newest like first).
  *
- * HIDDEN_FROM_LIKES channels are ones Juan likes every upload of (his
- * brother's gaming channel): their videos stay out of the liked grid so
+ * HIDDEN_FROM_LIKES channels are ones Juan likes every upload of: their videos stay out of the liked grid so
  * a channel that uploads a lot never floods it. The channel itself stays
  * an ordinary subscription.
  *

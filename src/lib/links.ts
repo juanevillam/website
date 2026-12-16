@@ -53,6 +53,13 @@ const plain = (body: Rich): string => {
   return en[body.before] + en[body.link] + en[body.after];
 };
 
+/** No longer than a preview has room for, and never a word cut in half. */
+const brief = (text: string) => {
+  if (text.length <= 200) return text;
+  const cut = text.slice(0, 199);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:.]+$/, '')}…`;
+};
+
 const unmark = (text: string) => text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
 
 /** The short version a phone shows (`….m`) when there is one: a preview
@@ -65,8 +72,7 @@ export const summary = (item: DeckItem) => {
         ? item.body.k
         : null;
   const short = key && (`${key.replace(/\.body$/, '')}.m` as UIKey);
-  const text = unmark(short && short in en ? en[short] : plain(item.body));
-  return text.length > 200 ? `${text.slice(0, 197).trimEnd()}…` : text;
+  return brief(unmark(short && short in en ? en[short] : plain(item.body)));
 };
 
 /** The picture a preview shows: a capture or an event's first photo (a
@@ -98,9 +104,9 @@ export const FOCUS_PAGES: FocusPage[] = [
   ...APPS.map(app => {
     const slug = LEGAL_APPS.find(l => l.name === app.name)?.slug ?? app.id;
     const short = `${app.pitch[1]}.m` as UIKey;
-    const raw = unmark(short in en ? en[short] : en[app.pitch[1]]);
-    const description =
-      raw.length > 200 ? `${raw.slice(0, 197).trimEnd()}…` : raw;
+    const description = brief(
+      unmark(short in en ? en[short] : en[app.pitch[1]]),
+    );
     return {
       path: `/${slug}`,
       focus: { section: 'apps', app: app.id },

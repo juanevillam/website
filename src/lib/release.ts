@@ -10,10 +10,6 @@ import UNRELEASED from '../data/unreleased.json';
  */
 const preview = import.meta.env.DEV;
 
-/** Whether an app story (lib/apps, by its id) is on the landing and in the footer. */
-export const appShown = (id: string) =>
-  preview || !((UNRELEASED as { apps?: string[] }).apps ?? []).includes(id);
-
 /** Whether an event card (lib/events, by its id) is on the site. */
 export const eventShown = (id: string) =>
   preview || !(UNRELEASED.events as string[]).includes(id);

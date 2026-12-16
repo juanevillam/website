@@ -9,12 +9,9 @@
  * the edge — noise, not a hint: the dots already say there is more
  * (Juan, 2026-10-02).
  *
- * A TURN IS LAYERED, AND IT HAS A DIRECTION. The card leaving drifts out
- * the way the deck is turning and fades; the card arriving comes in from
- * the other side PART BY PART — every `[data-deck-part]` carries its place
- * in the order as `--i`, so the picture lands first and the words follow
- * it in. The CSS (`.deck-card`, global.css) owns the motion; this file
- * only says which card is current, which is leaving, and which way.
+ * A TURN IS A CROSS-FADE: the card leaving fades as the card arriving comes
+ * in. The CSS (`.deck-card`, global.css) owns the motion; this file only says
+ * which card is current and which is leaving.
  *
  * The deck is ENDLESS: past the last card the first one is simply next
  * again, still turning forwards. It turns by its controls — the arrows, the
@@ -25,7 +22,7 @@
  * vertical pan (`touch-action: pan-y` on the swiped element).
  */
 export type Deck = {
-  go: (i: number, dir?: 1 | -1) => void;
+  go: (i: number) => void;
   readonly current: number;
 };
 
@@ -83,17 +80,12 @@ export const createDeck = ({
     onChange?.(current);
   };
 
-  const go = (i: number, dir?: 1 | -1) => {
+  const go = (i: number) => {
     const next = ((i % n) + n) % n;
     if (next === current) return;
-    // Forwards unless told otherwise: an arrow says its own way, a dot
-    // reads it off the order, and a wrap past either end keeps going.
-    const way = dir ?? (next > current ? 1 : -1);
     const from = cards[current];
     const to = cards[next];
 
-    // The card leaving drifts out the way the deck turns.
-    from.style.setProperty('--dir', String(way));
     from.classList.add('is-leaving');
     clearTimeout(leaving.get(from));
     leaving.set(
@@ -104,12 +96,11 @@ export const createDeck = ({
       }, leaveMs()),
     );
 
-    // The card arriving is stood on its far side with no transition,
-    // then released: its parts come in from there, one after another.
+    // The card arriving is stood at its start with no transition, then
+    // released.
     clearTimeout(leaving.get(to));
     leaving.delete(to);
     to.classList.remove('is-leaving');
-    to.style.setProperty('--dir', String(way));
     to.classList.add('is-arriving');
     void to.offsetWidth;
     to.classList.remove('is-arriving');
@@ -119,22 +110,22 @@ export const createDeck = ({
   };
 
   // What the person does turns it only while it is free.
-  const turn = (i: number, dir?: 1 | -1) => {
-    if (!locked?.()) go(i, dir);
+  const turn = (i: number) => {
+    if (!locked?.()) go(i);
   };
 
   controls
     ?.querySelector('[data-deck-prev]')
-    ?.addEventListener('click', () => turn(current - 1, -1));
+    ?.addEventListener('click', () => turn(current - 1));
   controls
     ?.querySelector('[data-deck-next]')
-    ?.addEventListener('click', () => turn(current + 1, 1));
+    ?.addEventListener('click', () => turn(current + 1));
   dots.forEach((dot, i) => dot.addEventListener('click', () => turn(i)));
 
   keys?.addEventListener('keydown', e => {
     if (locked?.()) return;
-    if (e.key === 'ArrowLeft') go(current - 1, -1);
-    else if (e.key === 'ArrowRight') go(current + 1, 1);
+    if (e.key === 'ArrowLeft') go(current - 1);
+    else if (e.key === 'ArrowRight') go(current + 1);
     else return;
     e.preventDefault();
   });
@@ -160,7 +151,7 @@ export const createDeck = ({
       from = null;
       if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
       const way = dx < 0 ? 1 : -1;
-      turn(current + way, way);
+      turn(current + way);
     },
     { passive: true },
   );

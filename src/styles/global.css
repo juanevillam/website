@@ -83,8 +83,6 @@
   --dur-ambient: calc(var(--beat) * 2);
   /* A hover is a fade, not a motion: the quick rung on CSS's own `ease`. */
   --hover: var(--dur-quick) cubic-bezier(0.25, 0.1, 0.25, 1);
-  /* The step between parts of a card landing one after another. */
-  --dur-step: calc(var(--beat) / 18);
   --dur-enter: var(--dur-settle); /* entrances land on the beat */
 
   /* proportion — the Monolith ratio, 1 : 4 : 9 (the squares of 1, 2, 3).
@@ -93,9 +91,6 @@
   --space-1: 1rem;
   --space-4: 4rem;
   --space-9: 9rem;
-  /* Where the 4-part column ends inside the container (4 / 13 of its width) —
-     sections lay out on it, and the Grid draws it. */
-  --seam: calc(100% * 4 / 13);
 
   /* layout */
   /* The two floating controls at the top corners — their inset, their
@@ -127,7 +122,6 @@
      the floating chrome down while it shows — 0 the rest of the time. */
   --banner-h: 2.75rem;
   --banner-offset: 0px;
-  --space-section: clamp(6rem, 14vh, var(--space-9));
   --measure: 65ch;
   /* The page's width, and the air between a panel's words and its picture.
      Widened 2026-10-11 (Juan): at 1100px the words started well in from
@@ -1061,7 +1055,6 @@ html.is-desk-safari .site-header > * {
 
 /* The phone's picture-to-title gap, one for every deck on the page. */
 :root {
-  --media-gap-m: 1.5rem;
   /* Soft from its first pixel: a wide blur pulled IN by a negative
      spread reaches as far as the first pass (2.5rem blur, +0.125rem) but
      starts faint at the picture's edge instead of as a lit rim — that one
