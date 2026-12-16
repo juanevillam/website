@@ -313,9 +313,10 @@ with Cloudflare's nameservers. Sound Shaper's legal pages
     paragraph. Its demo is NOT in the take any more (2026-10-18): it is
     Juan's screen recording of Sound Shaper shaping the song, with the app's
     own sound (`public/media/shaper/demo.mp4`), played over a frosted page
-    on a phone exactly the screenshots' size, with no controls (re-recorded
-    2026-12-16 on the iOS simulator: a Shuffle over DÁKITI, which always lands
-    DJ Juan on set 033, his `ownSet`, and the whole song after it); the waves
+    on a phone exactly the screenshots' size, with no controls. **Juan
+    records this video himself, and takes the Sound Shaper screenshots the
+    site shows** (`ios-dark-*`, 2026-12-16): never record or retake either,
+    only convert and place the files he gives; the waves
     draw its sound (`SongDemo.astro`). The song's line, the welcome's
     "Hear DÁKITI in Sound Shaper" link and the end of the take all open it,
     and the voice carries on after it. Today that is DÁKITI in
