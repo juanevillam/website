@@ -72,6 +72,14 @@
     "top": false
   },
   {
+    "id": "prieto-gang-demasiado-fanfarron",
+    "title": "Demasiado Fanfarrón",
+    "artist": "Prieto Gang",
+    "seconds": 229,
+    "cover": true,
+    "top": false
+  },
+  {
     "id": "el-efecto",
     "title": "El Efecto",
     "artist": "Rauw Alejandro, Chencho Corleone",
@@ -108,6 +116,14 @@
     "title": "Encantadora",
     "artist": "Yandel",
     "seconds": 240,
+    "cover": true,
+    "top": false
+  },
+  {
+    "id": "cece-natalie-exitin",
+    "title": "Exitin",
+    "artist": "Cece Natalie",
+    "seconds": 187,
     "cover": true,
     "top": false
   },
