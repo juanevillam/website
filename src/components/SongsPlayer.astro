@@ -2830,7 +2830,7 @@ const groups = [
 
     // iOS's scroll-edge header: glass once its sheet's content scrolls.
     for (const el of root.querySelectorAll<HTMLElement>('[data-scroll-edge]')) {
-      const host = el.closest<HTMLElement>('.sheet, .side')!;
+      const host = el.closest<HTMLElement>('.dj-sheet, .sheet, .side')!;
       el.addEventListener('scroll', () => host.toggleAttribute('data-edge', el.scrollTop > 2), { passive: true });
     }
 
