@@ -271,17 +271,19 @@ const groups = [
   <!-- THE SHAPE SHEET rises over the player and leaves it playing; DJ Juan's
        stacks over it. -->
   <div class="sheet" data-sheet role="dialog" aria-modal="true" aria-labelledby="shape-title">
-    <div class="bar" data-pull-bar>
-      <span class="grabber" aria-hidden="true"></span>
-      <h4 class="bar-title" id="shape-title" tabindex="-1"><T k="player.shape.title" /></h4>
-      <button type="button" tabindex="0" class="close" data-close>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-        </svg>
-        <span class="sr"><T k="songs.done" /></span>
-      </button>
+    <div class="sheet-face" data-sheet-face>
+      <div class="bar" data-pull-bar>
+        <span class="grabber" aria-hidden="true"></span>
+        <h4 class="bar-title" id="shape-title" tabindex="-1"><T k="player.shape.title" /></h4>
+        <button type="button" tabindex="0" class="close" data-close>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+          <span class="sr"><T k="songs.done" /></span>
+        </button>
+      </div>
+      <ShapeForm />
     </div>
-    <ShapeForm />
     <DjSheet />
   </div>
 </div>
@@ -1202,6 +1204,8 @@ const groups = [
 
   /* ---------- sheets: Apple's, over the player ---------- */
 
+  /* Shape's is a PLACE: what is seen of it is its face, which steps back when
+     DJ Juan's sheet stacks over it in the same place (DjSheet). */
   .sheet,
   .songs[data-narrow] .side {
     position: absolute;
@@ -1209,6 +1213,20 @@ const groups = [
     z-index: 3;
     display: flex;
     flex-direction: column;
+    transform: translateY(103%);
+    visibility: hidden;
+    transition:
+      transform var(--dur-turn) var(--ease),
+      visibility 0s linear var(--dur-turn);
+  }
+
+  /* What stacks in it rises from its foot, and shows no sooner. */
+  .sheet {
+    clip-path: inset(-6rem -6rem -1px);
+  }
+
+  .sheet-face,
+  .songs[data-narrow] .side {
     border-radius: calc(1.25rem * var(--corner-scale))
       calc(1.25rem * var(--corner-scale)) 0 0;
     corner-shape: var(--corner-curve);
@@ -1218,11 +1236,6 @@ const groups = [
     box-shadow: 0 -0.5rem 2.5rem rgb(0 0 0 / 0.5);
     /* The scroll stays inside the sheet's rounded edge. */
     overflow: hidden;
-    transform: translateY(103%);
-    visibility: hidden;
-    transition:
-      transform var(--dur-turn) var(--ease),
-      visibility 0s linear var(--dur-turn);
   }
 
   .sheet.is-open,
@@ -1241,12 +1254,6 @@ const groups = [
     position: fixed;
     inset: auto;
     z-index: 42;
-    border-radius: calc(1.25rem * var(--corner-scale));
-    corner-shape: var(--corner-curve);
-    box-shadow:
-      0 0 0 1px rgb(255 255 255 / 0.08),
-      0 2rem 4rem rgb(0 0 0 / 0.55),
-      0 0.5rem 1.25rem rgb(0 0 0 / 0.4);
     transform: none;
     opacity: 0;
     scale: 0.96;
@@ -1262,6 +1269,14 @@ const groups = [
     transition:
       opacity var(--dur-turn) var(--ease),
       scale var(--dur-turn) var(--ease);
+  }
+
+  .sheet.is-floating .sheet-face {
+    border-radius: calc(1.25rem * var(--corner-scale));
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 2rem 4rem rgb(0 0 0 / 0.55),
+      0 0.5rem 1.25rem rgb(0 0 0 / 0.4);
   }
 
   .sheet.is-floating :global(.grabber) {
@@ -1861,15 +1876,20 @@ const groups = [
     z-index: auto;
     min-width: 0;
     min-height: 0;
+    transform: none;
+    visibility: visible;
+    transition: none;
+  }
+
+  /* As a column it has no card of its own, until something stacks over it. */
+  .songs[data-full]:not([data-narrow]) .sheet:not(.is-stacked) .sheet-face {
     border-radius: 0;
     background: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     box-shadow: none;
-    transform: none;
-    visibility: visible;
-    transition: none;
   }
+
 
   .songs[data-full]:not([data-narrow]) .side,
   .songs[data-full]:not([data-narrow]) .sheet {
@@ -1880,10 +1900,10 @@ const groups = [
     display: grid;
   }
 
-  .songs[data-full]:not([data-narrow]) :global(.sheet > .bar .grabber),
+  .songs[data-full]:not([data-narrow]) :global(.sheet-face .grabber),
   .songs[data-full]:not([data-narrow]) .side .grabber,
   .songs[data-full]:not([data-narrow]) :global(.dj-sheet .grabber),
-  .songs[data-full]:not([data-narrow]) :global(.sheet > .bar .close),
+  .songs[data-full]:not([data-narrow]) :global(.sheet-face .close),
   .songs[data-full]:not([data-narrow]) .side .close,
   .songs[data-full]:not([data-narrow]) .dock {
     display: none;
@@ -1962,7 +1982,8 @@ const groups = [
       box-shadow var(--dur-quick) linear;
   }
 
-  :is(.sheet, .side)[data-edge] > .bar {
+  .sheet[data-edge] > .sheet-face > .bar,
+  .side[data-edge] > .bar {
     background: var(--edge-bg);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
@@ -2416,8 +2437,9 @@ const groups = [
           // The pads go once it has gone down.
           else leaving = window.setTimeout(inside.close, prefersReducedMotion() ? 0 : 340);
           root.classList.toggle('is-open', open);
+          sheet.classList.toggle('is-stacked', open);
           root.inert = !open;
-          for (const under of sheet.querySelectorAll<HTMLElement>(':scope > .bar, :scope > .form')) under.inert = open;
+          for (const under of sheet.querySelectorAll<HTMLElement>('[data-sheet-face]')) under.inert = open;
           drawn();
           flow();
         },
@@ -2443,7 +2465,7 @@ const groups = [
     // A PHONE'S SHEETS GO DOWN WITH A FINGER, by their bar, as the app's do;
     // DJ Juan's by his pads too (sound-shaper/web/ui/padHand).
     for (const bar of [...root.querySelectorAll<HTMLElement>('[data-pull-bar]')]) {
-      const host = bar.parentElement!;
+      const host = bar.closest<HTMLElement>('.dj-sheet, .sheet, .side')!;
       const isDj = host === dj.root;
       let from: { x: number; y: number; ms: number } | null = null;
       let pull: ReturnType<typeof pullSheet> | null = null;

@@ -59,11 +59,52 @@ import { DJ_FAMILIES } from '@app/lib/autoDj/setLibrary';
 </div>
 
 <style is:global>
-  /* Over Shape, inside its sheet: it rises as iOS stacks one, its top a little
-     under the other's, and goes down with a finger (`--pull`). */
+  /* STACKED, as Sound Shaper Web stacks Clips and Shape (its styles.css, "The
+     sheets"; Juan, 2026-12-16). The one it covers steps back: a little smaller,
+     its corners round, darker, its edge showing over this one's. This stops two
+     steps under the top, rises on the same curve, and goes down with a finger
+     (`--pull`). */
+  .sheet-face {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    transform-origin: 50% 0;
+    transition:
+      transform var(--dur-turn) var(--ease),
+      background-color var(--dur-turn) var(--ease),
+      border-radius var(--dur-turn) var(--ease);
+  }
+
+  .sheet-face::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: inherit;
+    corner-shape: inherit;
+    background: rgb(0 0 0 / 0.4);
+    /* Its edge, over the dark, or nothing says there is a sheet there. */
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-turn) var(--ease);
+  }
+
+  .sheet.is-stacked .sheet-face {
+    /* Lighter than a sheet, for the dark over it to leave it one. */
+    background: #2c2c2c;
+    transform: translateY(0.375rem) scale(0.94);
+  }
+
+  .sheet.is-stacked .sheet-face::after {
+    opacity: 1;
+  }
+
   .dj-sheet {
     position: absolute;
-    inset: 0.625rem 0 0;
+    inset: 1.25rem 0 0;
     z-index: 4;
     display: flex;
     flex-direction: column;
@@ -72,28 +113,25 @@ import { DJ_FAMILIES } from '@app/lib/autoDj/setLibrary';
     background: var(--sheet-solid);
     box-shadow:
       0 -1px 0 rgb(255 255 255 / 0.1),
-      0 -0.5rem 2rem rgb(0 0 0 / 0.4);
-    transform: translateY(calc(100% + 1rem));
+      0 -0.5rem 2rem rgb(0 0 0 / 0.35);
+    transform: translateY(105%);
     visibility: hidden;
     transition:
-      transform var(--dur-turn) var(--ease),
-      visibility 0s linear var(--dur-turn);
+      transform var(--dur-quick) var(--ease),
+      visibility 0s linear var(--dur-quick);
+  }
+
+  .sheet.is-floating .dj-sheet {
+    border-radius: calc(1.25rem * var(--corner-scale));
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 -0.5rem 2rem rgb(0 0 0 / 0.35);
   }
 
   .dj-sheet.is-open {
     transform: translateY(var(--pull, 0px));
     visibility: visible;
     transition: transform var(--dur-turn) var(--ease);
-  }
-
-  /* What it covers steps back, as everything under a sheet here does. */
-  .sheet > .bar,
-  .sheet > .form {
-    transition: opacity var(--dur-turn) var(--ease);
-  }
-
-  .sheet:has(> .dj-sheet.is-open) > :is(.bar, .form) {
-    opacity: 0.55;
   }
 
   .dj-sheet .bar {
@@ -397,6 +435,8 @@ import { DJ_FAMILIES } from '@app/lib/autoDj/setLibrary';
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .sheet-face,
+    .sheet-face::after,
     .dj-sheet,
     .dj-sheet.is-open {
       transition: none;

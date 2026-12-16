@@ -366,6 +366,9 @@ stacks inside Shape's, wherever that one stands (Juan, 2026-12-15):
   back to this. Do not propose them again.
 - **A phone's:** sheets, which go down with a finger by their bar, and his from
   any pad.
+- **His sheet STACKS as Sound Shaper Web's do** (Juan, 2026-12-16): Shape steps
+  back under it, smaller, round and darker, its edge showing over his. So
+  Shape's `.sheet` is only a place, and `.sheet-face` is what is seen of it.
 - **His controls are never cut, and never squeezed to fit:** the pads take the
   height that is left and never less than the app's own rows; where that is more
   than there is, his whole sheet scrolls, This Song and All Songs with it. The
