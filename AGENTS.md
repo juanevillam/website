@@ -359,15 +359,11 @@ stacks inside Shape's, wherever that one stands (Juan, 2026-12-15):
 - **On the card, a desk's:** it floats over the page, and THE PAGE WAITS UNDER
   IT: dimmed whole by the dialogs' own dark, held still (it used to scroll to the
   footer with Shape still open), and inert.
-- **The full player on a desk opens at the photo viewer's size, two columns:**
-  the song and the list. SHAPE GROWS THE ROOM by a third, as Sound Shaper Web's
-  columns grow: the two keep their size and move left, and it goes back when
-  closed, in 380 ms. Only where the screen runs out does the song give some up.
-  It is sized once and everything slides there (`growRoom`), because sizing it on
-  every frame ran at 20 a second. Where the song would have under 20rem left
-  (`data-roomy` is off), Shape rises over the list instead. Turned down on the
-  way: Shape always there (too narrow), two halves (too wide), and the larger
-  room from the start.
+- **The full player on a desk is three columns, always there**, in the photo
+  viewer's own room: the song, the list and Shape, at 5 : 4 : 4, Shape never
+  under 18rem. Juan tried Shape in half of the room, over the list, as a column
+  in a wider room, and the room growing as it opened, all on 2026-12-15, and came
+  back to this. Do not propose them again.
 - **A phone's:** sheets, which go down with a finger by their bar, and his from
   any pad.
 - **His controls are never cut, and never squeezed to fit:** the pads take the
