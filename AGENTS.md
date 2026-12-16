@@ -359,19 +359,21 @@ stacks inside Shape's, wherever that one stands (Juan, 2026-12-15):
 - **On the card, a desk's:** it floats over the page, and THE PAGE WAITS UNDER
   IT: dimmed whole by the dialogs' own dark, held still (it used to scroll to the
   footer with Shape still open), and inert.
-- **The full player on a desk is Sound Shaper Web's three columns**, one for each
-  thing: the song, the list, and Shape, which grows in when opened and goes back
-  when closed, in 380 ms. The room is wider than the photo viewer's for it.
-  Always there, Shape was too narrow; as one of two halves, too wide. The move is
-  transforms alone (`slideColumns`), because laying it out on every frame ran at
-  20 a second. Under 928px of player there is no room for three, and Shape rises
-  over the list instead.
+- **The full player on a desk opens at the photo viewer's size, two columns:**
+  the song and the list. SHAPE GROWS THE ROOM by a third, as Sound Shaper Web's
+  columns grow: the two keep their size and move left, and it goes back when
+  closed, in 380 ms. Only where the screen runs out does the song give some up.
+  It is sized once and everything slides there (`growRoom`), because sizing it on
+  every frame ran at 20 a second. Where the song would have under 20rem left
+  (`data-roomy` is off), Shape rises over the list instead. Turned down on the
+  way: Shape always there (too narrow), two halves (too wide), and the larger
+  room from the start.
 - **A phone's:** sheets, which go down with a finger by their bar, and his from
   any pad.
-- **His pads are never cut.** They take the height that is left, a mouse's down
-  to 26px a row; shorter than that, his whole sheet scrolls, This Song and All
-  Songs with it. The air over the pads' heads and under the pads is one number
-  (`--air`).
+- **His controls are never cut, and never squeezed to fit:** the pads take the
+  height that is left and never less than the app's own rows; where that is more
+  than there is, his whole sheet scrolls, This Song and All Songs with it. The
+  air over the pads' heads and under the pads is one number (`--air`).
 
 The rest of it:
 
