@@ -149,7 +149,7 @@ with Cloudflare's nameservers. Sound Shaper's legal pages
   exactly that playlist (all of it, past the page's first 100; each
   place read from its title). 144 videos in 14 places on 2026-12-13, 16
   of them wide, and "The Facebook Clone - part 1" among them by his
-  choice.
+  choice; his 7 Beach videos on 2026-12-17 made it 151 in 15.
 - **Every feed post has its own address** (Juan, 2026-12-09):
   `PhotosFeed`'s `param` — Cosmos
   `?image=pillars-of-creation`, Photos `?photo=andalusia`. Opening a post
