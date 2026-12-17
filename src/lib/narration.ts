@@ -101,7 +101,7 @@ const alignTimes = (shown: string[], spoken: Spoken[]): number[] => {
           ? dp[i + 1][j + 1] + 1
           : Math.max(dp[i + 1][j], dp[i][j + 1]);
   const times: (number | undefined)[] = new Array(n).fill(undefined);
-  for (let i = 0, j = 0; i < n && j < m;) {
+  for (let i = 0, j = 0; i < n && j < m; ) {
     if (a[i] && a[i] === b[j]) {
       times[i] = spoken[j].t;
       i++;
@@ -281,24 +281,50 @@ export const captionAttrs = (clipKey: string, textKey: string) => {
  * line of its own (a note, the title, who it is by); tapped, or when the
  * voice finishes the paragraph, the recording plays over the page
  * (SongDemo.astro).
+ *
+ * A song can be shown on more than one of DJ Juan's SETS (`sets`, Juan,
+ * 2026-12-17: each set sounds and moves its pads its own way, and one
+ * recording hid that): the first is what opens, and a switch under the
+ * phone goes between them. `from` is where a recording starts when it is
+ * reached by the switch, just before its set is chosen, so the change is
+ * heard at once; its poster is that frame.
  */
 export const SONGS: Record<
   string,
   {
     title: string;
     by: string;
-    video: string;
-    poster: string;
     width: number;
     height: number;
+    sets: {
+      /** The set's number on DJ Juan's pads, and its column's name. */
+      n: string;
+      family: UIKey;
+      video: string;
+      poster: string;
+      from?: number;
+    }[];
   }
 > = {
   'shaper.s3.p2': {
     title: 'DÁKITI',
     by: 'Bad Bunny, Jhayco',
-    video: versionedMedia('/media/shaper/demo.mp4'),
-    poster: versionedMedia('/media/shaper/demo.jpg'),
     width: 590,
     height: 1278,
+    sets: [
+      {
+        n: '033',
+        family: 'player.dj.family.space',
+        video: versionedMedia('/media/shaper/demo-033.mp4'),
+        poster: versionedMedia('/media/shaper/demo-033.jpg'),
+      },
+      {
+        n: '066',
+        family: 'player.dj.family.spedUp',
+        video: versionedMedia('/media/shaper/demo-066.mp4'),
+        poster: versionedMedia('/media/shaper/demo-066.jpg'),
+        from: 13,
+      },
+    ],
   },
 };

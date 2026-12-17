@@ -312,8 +312,14 @@ with Cloudflare's nameservers. Sound Shaper's legal pages
     `lib/narration.ts`): a note, the title and who it is by, under the
     paragraph. Its demo is NOT in the take any more (2026-10-18): it is
     Juan's screen recording of Sound Shaper shaping the song, with the app's
-    own sound (`public/media/shaper/demo.mp4`), played over a frosted page
-    on a phone exactly the screenshots' size, with no controls. **Juan
+    own sound (`public/media/shaper/demo-{set}.mp4`), played over a frosted
+    page on a phone exactly the screenshots' size, with no playback
+    controls. **It is recorded on two of DJ Juan's sets** (033 Space,
+    which opens, and 066 Sped Up; Juan, 2026-12-17: each set sounds and
+    moves its pads its own way), and the feeds' pill under the phone
+    switches between them, on a desk and on a phone. The second starts
+    just before its set is chosen (`from`), and each keeps its place
+    while the demo is open. **Juan
     records this video himself, and takes the Sound Shaper screenshots the
     site shows** (`ios-dark-*`, 2026-12-16): never record or retake either,
     only convert and place the files he gives; the waves

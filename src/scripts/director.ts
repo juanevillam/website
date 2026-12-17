@@ -2015,20 +2015,70 @@ const routed = new WeakSet<HTMLVideoElement>();
 let stilling: ReturnType<typeof setTimeout> | undefined;
 const demoPlaying = () => !!demo && !demo.video.paused;
 
+/** Its sound goes through the voice's graph, so the waves draw it. */
+const hearDemo = (video: HTMLVideoElement) => {
+  ensureGraph();
+  ctx?.resume();
+  if (!ctx || !analyser || routed.has(video)) return;
+  try {
+    ctx.createMediaElementSource(video).connect(analyser);
+    routed.add(video);
+  } catch {
+    /* heard straight from the element, without the waves */
+  }
+};
+
+const demoVideos = (el: HTMLElement) => [
+  ...el.querySelectorAll<HTMLVideoElement>('[data-demo-set]'),
+];
+const demoTabs = (el: HTMLElement) => [
+  ...el.querySelectorAll<HTMLButtonElement>('[data-demo-tab]'),
+];
+
+/** Puts one of the song's recordings on the phone and lights its name. */
+const showSet = (el: HTMLElement, video: HTMLVideoElement) => {
+  for (const v of demoVideos(el)) v.classList.toggle('is-shown', v === video);
+  for (const tab of demoTabs(el)) {
+    const on = tab.dataset.demoTab === video.dataset.demoSet;
+    tab.setAttribute('aria-selected', String(on));
+    tab.tabIndex = on ? 0 : -1;
+  }
+};
+
+/** The switch under the phone (SONGS `sets`): the other recording comes in
+ *  just before its set is chosen, and each keeps its place while the demo
+ *  is open, so going back and forth compares them. */
+const switchSet = (set?: string) => {
+  if (!demo || !set || demo.video.dataset.demoSet === set) return;
+  const { el } = demo;
+  const next = demoVideos(el).find(v => v.dataset.demoSet === set);
+  if (!next) return;
+  demo.video.pause();
+  demo.video = next;
+  hearDemo(next);
+  if (!next.currentTime) next.currentTime = Number(next.dataset.from ?? 0);
+  showSet(el, next);
+  next.play().catch(() => {
+    // A second press paused it on the way: only a refusal closes the demo.
+    if (demo?.video === next) closeDemo();
+  });
+};
+
 const closeDemo = () => {
   if (!demo) return;
-  const { el, video, opener, then } = demo;
+  const { el, opener, then } = demo;
   demo = null;
   clearTimeout(stilling);
-  video.pause();
+  for (const v of demoVideos(el)) v.pause();
   el.classList.remove('is-open', 'is-still');
   document.documentElement.classList.remove('is-demo', 'is-demo-still');
   wakeNarrator();
   if (opener && opener.isConnected) opener.focus({ preventScroll: true });
   setTimeout(
     () => {
-      if (!demo || demo.el !== el) el.hidden = true;
-      video.currentTime = 0;
+      if (demo?.el === el) return;
+      el.hidden = true;
+      for (const v of demoVideos(el)) v.currentTime = 0;
     },
     reduceMotion ? 0 : dur('turn'),
   );
@@ -2037,7 +2087,7 @@ const closeDemo = () => {
 
 const openDemo = (key: string, then: (() => void) | null) => {
   const el = document.querySelector<HTMLElement>(`[data-song-demo="${key}"]`);
-  const video = el?.querySelector('video');
+  const video = el && demoVideos(el)[0];
   if (!el || !video) {
     then?.();
     return;
@@ -2046,20 +2096,15 @@ const openDemo = (key: string, then: (() => void) | null) => {
     document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null;
-  if (video.dataset.poster) {
-    video.poster = video.dataset.poster;
-    video.removeAttribute('data-poster');
-  }
-  ensureGraph();
-  ctx?.resume();
-  if (ctx && analyser && !routed.has(video)) {
-    try {
-      ctx.createMediaElementSource(video).connect(analyser);
-      routed.add(video);
-    } catch {
-      /* heard straight from the element, without the waves */
+  for (const v of demoVideos(el)) {
+    if (v.dataset.poster) {
+      v.poster = v.dataset.poster;
+      v.removeAttribute('data-poster');
     }
+    v.currentTime = 0;
   }
+  showSet(el, video);
+  hearDemo(video);
   demo = { key, el, video, opener, then };
   el.hidden = false;
   document.documentElement.classList.add('is-demo');
@@ -2082,8 +2127,9 @@ const openDemo = (key: string, then: (() => void) | null) => {
       );
     }, turn);
   });
-  video.currentTime = 0;
-  video.play().catch(() => closeDemo());
+  video.play().catch(() => {
+    if (demo?.video === video) closeDemo();
+  });
 };
 
 /** Opened by hand: a running voice pauses for it and resumes after. */
@@ -2105,7 +2151,21 @@ for (const link of document.querySelectorAll<HTMLElement>('[data-song-link]'))
   });
 
 for (const el of document.querySelectorAll<HTMLElement>('[data-song-demo]')) {
-  el.querySelector('video')?.addEventListener('ended', closeDemo);
+  for (const v of demoVideos(el)) v.addEventListener('ended', closeDemo);
+  const tabs = demoTabs(el);
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => switchSet(tab.dataset.demoTab));
+    tab.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      // The page behind turns on the arrows; here they are the switch's.
+      e.stopPropagation();
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      switchSet(next.dataset.demoTab);
+      next.focus();
+    });
+  });
   el.querySelector('[data-song-demo-close]')?.addEventListener(
     'click',
     closeDemo,

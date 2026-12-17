@@ -8,8 +8,10 @@ import { SONGS } from '../lib/narration';
  * captured from the app, not through a microphone. The page frosts behind
  * it as it does behind a shared address's modal, the phone stands in the
  * middle, and the waves along the foot of the screen draw its sound. It
- * has no controls on purpose: it plays from the start to the end, and
- * closing it is the only thing to do. director.ts opens it — from the
+ * has no playback controls on purpose: it plays from the start to the end.
+ * Under the phone, a switch goes between DJ Juan's sets the song was
+ * recorded on (`SONGS[].sets`, Juan, 2026-12-17), the feeds' own pill
+ * (global.css `.feed-tabs`). director.ts opens it — from the
  * song's line under its paragraph, from the app's welcome, and when the
  * voice finishes the paragraph that introduces it.
  */
@@ -27,18 +29,43 @@ import { SONGS } from '../lib/narration';
     >
       <div class="demo-frost" />
       <div class="demo-stage" data-song-demo-stage>
-      <video
-        class="demo-screen"
-        src={song.video}
-        data-poster={song.poster}
-        width={song.width}
-        height={song.height}
-        style={`--demo-ratio: ${song.height / song.width}`}
-        playsinline
-        preload="none"
-        disablepictureinpicture
-        tabindex="-1"
-      />
+        <div class="demo-phone" style={`--demo-ratio: ${song.height / song.width}`}>
+          <div class="demo-screen">
+            {song.sets.map((set, i) => (
+              <video
+                class:list={[i === 0 && 'is-shown']}
+                id={`demo-set-${set.n}`}
+                data-demo-set={set.n}
+                data-from={set.from}
+                src={set.video}
+                data-poster={set.poster}
+                width={song.width}
+                height={song.height}
+                playsinline
+                preload="none"
+                disablepictureinpicture
+                tabindex="-1"
+              />
+            ))}
+          </div>
+          {song.sets.length > 1 && (
+            <div class="feed-tabs demo-sets" role="tablist" aria-label="DJ Juan">
+              {song.sets.map((set, i) => (
+                <button
+                  type="button"
+                  role="tab"
+                  class="feed-tab"
+                  aria-controls={`demo-set-${set.n}`}
+                  aria-selected={i === 0 ? 'true' : 'false'}
+                  tabindex={i === 0 ? 0 : -1}
+                  data-demo-tab={set.n}
+                >
+                  {set.n} <T k={set.family} />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
       <button class="demo-close" type="button" data-song-demo-close>
         <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
@@ -109,6 +136,7 @@ import { SONGS } from '../lib/narration';
   }
 
   .demo-stage {
+    --demo-gap: 0.75rem;
     z-index: 52;
     display: grid;
     place-items: center;
@@ -123,13 +151,22 @@ import { SONGS } from '../lib/narration';
      `.shot`, Juan, 2026-10-17) — the same height, the same corners — so
      the recording reads as the screenshot coming to life, not a smaller
      copy of it. Keep the two in step. */
-  .demo-screen {
+  .demo-phone {
     --demo-h: calc(100svh - (var(--stage-top) - 1.5rem) - var(--stage-bottom) - 5rem);
     /* The iPhone screen's corner, 14% of the phone's own width, at
        whatever size the phone is drawn (AppsShowcase `.shot`). */
     --demo-r: calc(var(--demo-h) / var(--demo-ratio) * 0.14);
+    position: relative;
     height: var(--demo-h);
-    width: auto;
+    aspect-ratio: 1 / var(--demo-ratio);
+    scale: 0.96;
+    transition: scale var(--dur-turn) var(--ease);
+  }
+
+  .demo-screen {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
     border: 1px solid var(--hairline);
     border-radius: calc(var(--demo-r) * var(--corner-scale)) calc(var(--demo-r) * var(--corner-scale)) calc(calc(var(--demo-r) * 1.136) * var(--corner-scale)) calc(calc(var(--demo-r) * 1.136) * var(--corner-scale));
     corner-shape: var(--corner-curve);
@@ -138,26 +175,62 @@ import { SONGS } from '../lib/narration';
       0 2rem 4rem rgba(0, 0, 0, 0.55),
       0 0.5rem 1.25rem rgba(0, 0, 0, 0.4);
     pointer-events: none;
-    scale: 0.96;
-    transition: scale var(--dur-turn) var(--ease);
   }
 
-  .is-open .demo-screen {
+  .is-open .demo-phone {
     scale: 1;
+  }
+
+  /* One recording over the other: the one coming in fades in on top, and
+     the one leaving stays whole under it until it has, so the phone never
+     dims on the way. */
+  .demo-screen video {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0s var(--dur-quick);
+  }
+
+  .demo-screen video.is-shown {
+    z-index: 1;
+    opacity: 1;
+    transition: opacity var(--dur-quick) var(--ease);
+  }
+
+  /* The sets' switch: the feeds' pill, under the phone instead of over a
+     frame, and its own width on a phone too. */
+  .demo-sets {
+    top: calc(100% + var(--demo-gap));
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    max-width: none;
+    translate: -50% 0;
+  }
+
+  .demo-sets .feed-tab {
+    flex: none;
+    padding: 0 0.875rem;
   }
 
   /* ON A PHONE THE DEMO TAKES THE WHOLE SCREEN (Juan, 2026-10-28): there
      are no words beside it to leave room for, so the phone grows until it
-     meets either the screen's sides or the room under the close. */
+     meets either the screen's sides or the room between the close and the
+     sets' switch. */
   @media (max-width: 48rem) {
     .demo-stage {
-      padding: calc(var(--float-gap) * 2 + var(--float-h)) 1rem 1rem;
+      --demo-foot: calc(var(--float-h) + var(--demo-gap) + 1rem);
+      padding: calc(var(--float-gap) * 2 + var(--float-h)) 1rem var(--demo-foot);
     }
 
-    .demo-screen {
+    .demo-phone {
       --demo-h: min(
         calc((100vw - 2rem) * var(--demo-ratio)),
-        calc(100svh - var(--float-gap) * 2 - var(--float-h) - 1rem)
+        calc(100svh - var(--float-gap) * 2 - var(--float-h) - var(--demo-foot))
       );
     }
   }
@@ -227,7 +300,9 @@ import { SONGS } from '../lib/narration';
   @media (prefers-reduced-motion: reduce) {
     .demo-frost,
     .demo-stage,
-    .demo-screen {
+    .demo-phone,
+    .demo-screen video,
+    .demo-screen video.is-shown {
       transition: none;
     }
   }
